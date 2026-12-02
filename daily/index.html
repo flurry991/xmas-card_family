@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Träumerei ✨ 장인의 회전목마 오르골 시네마 카드</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts & Pretendard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 50% 34%, #FAF3EA 0%, #EAE0D4 48%, #CFC4B7 100%);
+            color: #2E3D4B;
+            user-select: none;
+        }
+
+        .font-serif-kr {
+            font-family: 'Gowun Batang', serif;
+        }
+
+        .font-cormorant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        #cinema-stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        #carousel-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #custom-video-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 3;
+            display: none;
+            pointer-events: none;
+        }
+
+        .film-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 48%, transparent 55%, rgba(56, 44, 34, 0.24) 100%);
+        }
+
+        .glass-pill {
+            position: fixed;
+            top: 14px;
+            z-index: 50;
+            background: rgba(255, 252, 248, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(140, 166, 189, 0.48);
+            color: #2D4052;
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 22px rgba(47, 67, 86, 0.12);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .glass-pill:hover {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: #7D9FBC;
+            transform: translateY(-1px);
+        }
+        .top-left-pills {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .top-left-pills .glass-pill {
+            position: static;
+        }
+        #music-toggle { right: 14px; }
+
+        .piano-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #9FB1C0;
+            transition: all 0.3s ease;
+        }
+        .playing .piano-dot {
+            background: #C98B4B;
+            box-shadow: 0 0 10px #E5B475, 0 0 18px #F7D8A8;
+            animation: glowPulse 1.5s infinite alternate ease-in-out;
+        }
+        @keyframes glowPulse {
+            0% { transform: scale(0.9); opacity: 0.78; }
+            100% { transform: scale(1.38); opacity: 1; }
+        }
+
+        .hero-header {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            text-align: center;
+            pointer-events: none;
+            padding: 0 20px;
+        }
+
+        .bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 92%;
+            max-width: 420px;
+            pointer-events: none;
+        }
+
+        .dock-hint {
+            background: rgba(255, 252, 248, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(140, 166, 189, 0.4);
+            color: #364B5E;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(47, 67, 86, 0.12);
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .dock-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .dock-btn {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dock-btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-powder-blue {
+            background: linear-gradient(135deg, #6E93B2 0%, #527799 100%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            color: #FFFFFF;
+            box-shadow: 0 10px 24px rgba(82, 119, 153, 0.32);
+        }
+        .btn-ivory-gold {
+            background: rgba(255, 252, 247, 0.94);
+            border: 1px solid rgba(204, 173, 114, 0.65);
+            color: #3B4F62;
+            box-shadow: 0 10px 24px rgba(59, 79, 98, 0.14);
+        }
+
+        body.theme-pink {
+            background: radial-gradient(circle at 50% 34%, #FFF6F8 0%, #F7E3EA 48%, #E6CBD6 100%);
+            color: #543240;
+        }
+        body.theme-pink .glass-pill {
+            border-color: rgba(212, 145, 166, 0.52);
+            color: #6B3B4E;
+            box-shadow: 0 8px 22px rgba(128, 62, 86, 0.12);
+        }
+        body.theme-pink .glass-pill:hover {
+            border-color: #D27B96;
+        }
+        body.theme-pink .btn-powder-blue {
+            background: linear-gradient(135deg, #DC8CA4 0%, #C26B86 100%);
+            box-shadow: 0 10px 24px rgba(194, 107, 134, 0.32);
+        }
+        body.theme-pink .btn-ivory-gold {
+            color: #6B3B4E;
+            border-color: rgba(217, 163, 140, 0.65);
+        }
+        body.theme-pink .dock-hint {
+            border-color: rgba(212, 145, 166, 0.45);
+            color: #6B3B4E;
+        }
+        body.theme-pink .porcelain-card {
+            border-color: #EBCAD5;
+            color: #543240;
+            box-shadow: 0 28px 65px rgba(94, 42, 62, 0.24), 0 0 35px rgba(232, 172, 192, 0.3);
+        }
+        body.theme-pink .voucher-ticket {
+            background: linear-gradient(135deg, #B55E79 0%, #D17B96 52%, #8F445C 100%);
+            box-shadow: 0 14px 30px rgba(128, 56, 80, 0.28);
+        }
+        body.theme-pink #hero-badge {
+            border-color: rgba(212, 145, 166, 0.55);
+            color: #9E526B;
+        }
+        body.theme-pink #hero-heading {
+            color: #5A3142;
+        }
+        body.theme-pink #hero-recipient {
+            color: #B4637D;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            background: #B88746;
+            margin-left: 2px;
+            vertical-align: -0.15em;
+            animation: blinkCursor 0.75s steps(1) infinite;
+        }
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background: rgba(34, 46, 58, 0.42);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .sheet-backdrop.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .porcelain-card {
+            width: 100%;
+            max-width: 410px;
+            background: #FFFDF9;
+            color: #2E3D4B;
+            border-radius: 26px;
+            border: 1.5px solid #C5D6E3;
+            box-shadow: 0 28px 65px rgba(30, 44, 58, 0.28), 0 0 35px rgba(155, 184, 206, 0.28);
+            padding: 24px 22px;
+            position: relative;
+            transform: translateY(18px) scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .sheet-backdrop.active .porcelain-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .voucher-ticket {
+            background: linear-gradient(135deg, #4B6A85 0%, #6384A1 52%, #3A546C 100%);
+            border: 1.5px solid #E5CA94;
+            border-radius: 20px;
+            padding: 20px 18px;
+            color: #FFFDF9;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 30px rgba(42, 62, 82, 0.28);
+        }
+
+        .stamp-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-12deg) scale(2.2);
+            opacity: 0;
+            border: 3px solid #D97A8F;
+            background: rgba(255, 252, 250, 0.96);
+            color: #C45872;
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 17px;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .stamp-seal.stamped {
+            opacity: 1;
+            transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+        }
+
+        #editor-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(28, 39, 50, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #editor-modal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .editor-panel {
+            width: 100%;
+            max-width: 440px;
+            max-height: 88vh;
+            background: #FFFDF9;
+            color: #2E3D4B;
+            border: 1.5px solid #B5C9D8;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(24, 36, 48, 0.45);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: text;
+        }
+
+        .editor-input {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid rgba(98, 129, 156, 0.32);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #2E3D4B;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .editor-input:focus {
+            border-color: #5C83A6;
+            box-shadow: 0 0 0 3px rgba(92, 131, 166, 0.16);
+        }
+
+        #share-toast {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-12px);
+            z-index: 100;
+            background: #3A546C;
+            color: #FFFDF9;
+            border: 1px solid #E5CA94;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(30, 44, 58, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        #share-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cinema-stage" aria-label="터치하면 눈꽃이 휘날리며 트로이메라이가 흐르는 장인의 회전목마 오르골">
+        <canvas id="carousel-canvas"></canvas>
+    </div>
+
+    <video id="custom-video-layer" autoplay loop muted playsinline></video>
+    <audio id="custom-audio-layer" loop preload="auto"></audio>
+    <div class="film-vignette" aria-hidden="true"></div>
+
+    <div class="top-left-pills">
+        <button id="open-editor-btn" class="glass-pill" aria-label="문구 및 영상 설정">
+            <span>✏️ 설정</span>
+        </button>
+        <button id="theme-toggle" class="glass-pill" aria-label="테마 색상 변경 (하늘색/분홍색)">
+            <span id="theme-toggle-text">🌸 분홍 테마</span>
+        </button>
+    </div>
+
+    <button id="music-toggle" class="glass-pill" aria-label="슈만 트로이메라이 오르골 켜기 또는 끄기">
+        <span class="piano-dot"></span>
+        <span id="music-text">오르골 OFF</span>
+    </button>
+
+    <header class="hero-header">
+        <span id="hero-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/80 border border-[#8BA9C2]/45 text-[#496782] text-[10.5px] font-bold tracking-[0.22em] uppercase shadow-sm">
+            Schumann · Träumerei Carousel
+        </span>
+        <h1 id="hero-heading" class="font-cormorant italic text-3xl sm:text-4xl font-bold text-[#2D4052] mt-1">
+            A Dreaming Moment
+        </h1>
+        <p id="hero-recipient" class="font-serif-kr text-xs sm:text-sm font-bold text-[#5C7D9B] mt-1">
+            To. 사랑하는 너에게
+        </p>
+    </header>
+
+    <div class="bottom-dock">
+        <div id="dock-hint" class="dock-hint">
+            💌 파스텔 봉투를 터치하면 LOVE 입체 회전목마 카드가 열립니다
+        </div>
+        <div class="dock-buttons">
+            <button id="btn-open-letter" class="dock-btn btn-powder-blue">
+                <span>💌 마음의 편지 읽기</span>
+            </button>
+            <button id="btn-open-coupon" class="dock-btn btn-ivory-gold">
+                <span>🎁 서프라이즈 쿠폰</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="sheet-letter" class="sheet-backdrop" role="dialog" aria-modal="true">
+        <div class="porcelain-card">
+            <div class="flex items-center justify-between border-b border-[#C5D6E3]/60 pb-3 mb-3.5">
+                <div>
+                    <span class="text-[10px] font-bold tracking-[0.2em] text-[#5C83A6] uppercase block">Träumerei Love Note</span>
+                    <h2 id="display-recipient" class="font-serif-kr text-base sm:text-lg font-bold text-[#2D4052]">
+                        To. 사랑하는 너에게
+                    </h2>
+                </div>
+                <button id="close-letter-btn" class="w-8 h-8 rounded-full bg-[#EDF3F8] hover:bg-[#DFEAF3] text-[#3E5870] flex items-center justify-center text-sm font-bold transition" aria-label="편지 닫기">
+                    ✕
+                </button>
+            </div>
+
+            <div id="display-body" class="font-serif-kr text-[13.5px] sm:text-[14px] leading-[1.88] text-[#354656] whitespace-pre-line max-h-[46vh] overflow-y-auto pr-1">
+고단했던 평일 하루 끝자락에서, 따뜻한 꿈결처럼 네 생각이 났어.
+오늘 하루도 정말 고생 많았어!
+특별한 날이 아니어도 빙글빙글 도는 회전목마처럼 내 마음은 늘 너를 향해 반짝이고 있어.
+맛있는 저녁 먹고 푹 쉬자, 오늘도 많이 사랑해 🌙🎠
+            </div>
+
+            <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#C5D6E3]/60">
+                <button id="switch-to-coupon-btn" class="text-xs font-bold text-[#527799] hover:underline">
+                    🎁 숨겨진 쿠폰 보러가기 →
+                </button>
+                <span id="display-sender" class="font-serif-kr text-xs sm:text-sm font-bold text-[#2D4052]">
+                    From. 언제나 네 편이
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div id="sheet-coupon" class="sheet-backdrop" role="dialog" aria-modal="true">
+        <div class="porcelain-card">
+            <div class="flex items-center justify-between pb-3 mb-2">
+                <span class="text-xs font-bold text-[#2D4052]">✨ 오늘의 특별 선물</span>
+                <button id="close-coupon-btn" class="w-8 h-8 rounded-full bg-[#EDF3F8] hover:bg-[#DFEAF3] text-[#3E5870] flex items-center justify-center text-sm font-bold transition" aria-label="쿠폰 닫기">
+                    ✕
+                </button>
+            </div>
+
+            <div class="voucher-ticket">
+                <div class="text-[10px] tracking-[0.25em] text-[#F2DCAD] font-bold uppercase mb-1">
+                    TRÄUMEREI SPECIAL VOUCHER
+                </div>
+                <h3 id="display-coupon-title" class="font-serif-kr text-lg sm:text-xl font-bold text-[#FFFDF9] mb-2 whitespace-pre-line">
+퇴근 후 힐링 데이트 & 맛있는 저녁 쿠폰
+                </h3>
+                <p id="display-coupon-desc" class="font-serif-kr text-xs text-[#E4EEF7] leading-relaxed mb-3 whitespace-pre-line">
+네가 먹고 싶은 메뉴 풀코스 대접 + 꼭 안아주기 무제한 이용권
+                </p>
+                <div id="display-coupon-expiry" class="inline-block px-3 py-1 rounded-full bg-white/15 text-[11px] text-[#F9E8C6]">
+                    유효기간: 평생 무제한 사용 가능 ✨
+                </div>
+
+                <div id="coupon-stamp" class="stamp-seal">
+                    사용 예약 완료! 💖
+                </div>
+            </div>
+
+            <button id="stamp-btn" class="mt-4 w-full py-3 px-4 rounded-xl bg-[#5C83A6] hover:bg-[#496D8D] text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95">
+                📌 쿠폰 찜하기 (도장 찍고 캡처하기)
+            </button>
+        </div>
+    </div>
+
+    <div id="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+        <div class="editor-panel">
+            <div class="flex items-center justify-between px-5 py-4 bg-[#45637D] text-[#FFFDF9]">
+                <div>
+                    <h3 id="editor-modal-title" class="font-serif-kr font-bold text-base text-[#F8E7C5]">
+                        ✏️ 오르골 카드 문구 & 영상 설정
+                    </h3>
+                    <p class="text-[11px] text-[#D7E4F0] mt-0.5">
+                        수정 후 index.html로 다운로드하여 GitHub에 바로 올리세요
+                    </p>
+                </div>
+                <button id="close-editor-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm text-white transition" aria-label="닫기">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-3.5 text-left">
+                <div>
+                    <span class="block text-xs font-bold text-[#3E5870] mb-1.5">🎨 카드 테마 색상</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="select-theme-blue" class="py-2 px-3 rounded-xl border-2 border-[#6E93B2] bg-[#EAF2F8] text-[#2D4052] text-xs font-bold transition">
+                            🩵 파우더 블루 (하늘)
+                        </button>
+                        <button type="button" id="select-theme-pink" class="py-2 px-3 rounded-xl border border-[#E5C5D0] bg-[#FDF2F6] text-[#6B3B4E] text-xs font-bold transition">
+                            🌸 블러쉬 핑크 (분홍)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-recipient" class="block text-xs font-bold text-[#3E5870] mb-1">받는 사람</label>
+                        <input id="input-recipient" type="text" class="editor-input">
+                    </div>
+                    <div>
+                        <label for="input-sender" class="block text-xs font-bold text-[#3E5870] mb-1">보내는 사람</label>
+                        <input id="input-sender" type="text" class="editor-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="input-heading" class="block text-xs font-bold text-[#3E5870] mb-1">상단 영문 타이틀</label>
+                    <input id="input-heading" type="text" class="editor-input">
+                </div>
+
+                <div>
+                    <label for="input-body" class="block text-xs font-bold text-[#3E5870] mb-1">편지 본문 내용</label>
+                    <textarea id="input-body" rows="4" class="editor-input resize-none leading-relaxed"></textarea>
+                </div>
+
+                <div class="pt-2 border-t border-[#C5D6E3]/60">
+                    <span class="inline-block text-[11px] font-bold text-[#527799] mb-2">🎁 선물 쿠폰 설정</span>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="input-coupon-title" class="block text-xs font-bold text-[#3E5870] mb-1">쿠폰 제목</label>
+                            <input id="input-coupon-title" type="text" class="editor-input">
+                        </div>
+                        <div>
+                            <label for="input-coupon-desc" class="block text-xs font-bold text-[#3E5870] mb-1">쿠폰 혜택 설명</label>
+                            <textarea id="input-coupon-desc" rows="2" class="editor-input resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label for="input-coupon-expiry" class="block text-xs font-bold text-[#3E5870] mb-1">유효기간 안내</label>
+                            <input id="input-coupon-expiry" type="text" class="editor-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-[#C5D6E3]/60">
+                    <span class="inline-block text-[11px] font-bold text-[#9A6E40] mb-1.5">🎬 (선택) 나만의 회전목마 영상(MP4)으로 교체하기</span>
+                    <p class="text-[11px] text-[#64748B] mb-2">
+                        기본 장인 일러스트 애니메이션 대신 직접 만든 MP4 영상 링크나 파일을 넣을 수 있습니다.
+                    </p>
+                    <div class="flex gap-2 items-center">
+                        <input id="input-video-url" type="text" class="editor-input flex-1" placeholder="MP4 영상 주소(예: carousel.mp4) 입력">
+                        <label class="px-3 py-2 rounded-xl bg-[#EAE0D4] hover:bg-[#DFD2C3] text-[#3E5870] text-xs font-bold cursor-pointer whitespace-nowrap">
+                            파일 선택
+                            <input id="input-video-file" type="file" accept="video/mp4,video/webm" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-[#C5D6E3]/60">
+                    <span class="inline-block text-[11px] font-bold text-[#527799] mb-1.5">🎵 (선택) 원본 피아노 음원(M4A/MP3) 바로 넣기</span>
+                    <p class="text-[11px] text-[#64748B] mb-2">
+                        가지고 계신 트로이메라이 M4A/MP3 파일을 선택하거나 GitHub에 함께 올린 파일명을 입력하면 실제 연주 원음으로 재생됩니다.
+                    </p>
+                    <div class="flex gap-2 items-center">
+                        <input id="input-audio-url" type="text" class="editor-input flex-1" placeholder="음원 파일명(예: traumerei.m4a) 입력">
+                        <label class="px-3 py-2 rounded-xl bg-[#E2ECF4] hover:bg-[#D2E2EE] text-[#3E5870] text-xs font-bold cursor-pointer whitespace-nowrap">
+                            음원 선택
+                            <input id="input-audio-file" type="file" accept="audio/*,.m4a,.mp3,.wav" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-[#F2F6FA] border-t border-[#C5D6E3]/60 flex flex-col gap-2">
+                <div class="flex gap-2">
+                    <button id="apply-text-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-[#45637D] hover:bg-[#344D63] text-white text-xs font-semibold shadow transition active:scale-95">
+                        미리보기 적용
+                    </button>
+                    <button id="copy-link-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-[#6B8EAE] hover:bg-[#577998] text-white text-xs font-semibold shadow transition active:scale-95">
+                        🔗 편집용 링크 복사
+                    </button>
+                </div>
+                <button id="copy-locked-link-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#2E4A62] hover:bg-[#22384B] text-[#F8E7C5] border border-[#DFBA73]/60 text-xs sm:text-sm font-bold shadow-md transition active:scale-95">
+                    🔒 판매용 수정 불가 링크 복사 (설정 버튼 숨김)
+                </button>
+                <label class="flex items-center gap-2 px-1 pt-0.5 text-[11.5px] font-semibold text-[#3E5870] cursor-pointer select-none">
+                    <input id="lock-download-checkbox" type="checkbox" class="rounded accent-[#C9768A] w-3.5 h-3.5">
+                    <span>다운로드할 index.html도 판매용(수정 불가)으로 잠그기</span>
+                </label>
+                <button id="download-html-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#C9768A] hover:bg-[#B26074] text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95">
+                    💾 수정된 문구로 index.html 다운로드 (GitHub용)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="share-toast" role="status"></div>
+
+    <script>
+        const TOTAL_DURATION = 30.0;
+        const FADE_OUT_START = 25.6;
+
+        let isMusicPlaying = false;
+        let musicBoxMain = null;
+        let masterGain = null;
+        let audioChainReady = false;
+        let pianoTimer = null;
+        let startDelayTimer = null;
+        let fadeOutTimer = null;
+        let stopAt30Timer = null;
+        let stepPointer = 0;
+
+        const musicToggleBtn = document.getElementById('music-toggle');
+        const musicText = document.getElementById('music-text');
+        const customAudioLayer = document.getElementById('custom-audio-layer');
+
+        const E = 0.49;
+        const traumereiMelody = [
+            { n: 'C4', dur: 1.1, d: E * 2.0, vel: 0.46 },
+            { n: 'F4', dur: 1.6, d: E * 3.0, vel: 0.56 },
+            { n: 'E4', dur: 0.7, d: E * 1.0, vel: 0.48 },
+            { n: 'F4', dur: 0.7, d: E * 1.0, vel: 0.52 },
+            { n: 'A4', dur: 0.8, d: E * 1.0, vel: 0.56 },
+            { n: 'C5', dur: 0.9, d: E * 1.0, vel: 0.60 },
+            { n: 'F5', dur: 2.3, d: E * 4.0, vel: 0.66 },
+            { n: 'E5', dur: 0.8, d: E * 1.0, vel: 0.58 },
+            { n: 'D5', dur: 0.8, d: E * 1.0, vel: 0.55 },
+            { n: 'C5', dur: 0.8, d: E * 1.0, vel: 0.52 },
+            { n: 'A4', dur: 0.8, d: E * 1.0, vel: 0.49 },
+            { n: 'G4', dur: 0.7, d: E * 1.0, vel: 0.50 },
+            { n: 'A4', dur: 0.7, d: E * 1.0, vel: 0.53 },
+            { n: 'Bb4', dur: 0.8, d: E * 1.0, vel: 0.56 },
+            { n: 'D5', dur: 0.9, d: E * 1.0, vel: 0.60 },
+            { n: 'F4', dur: 0.7, d: E * 1.0, vel: 0.48 },
+            { n: 'G4', dur: 0.7, d: E * 1.0, vel: 0.51 },
+            { n: 'A4', dur: 0.8, d: E * 1.0, vel: 0.54 },
+            { n: 'C5', dur: 0.9, d: E * 1.0, vel: 0.57 },
+            { n: 'E4', dur: 0.7, d: E * 1.0, vel: 0.47 },
+            { n: 'F4', dur: 0.7, d: E * 1.0, vel: 0.49 },
+            { n: 'G4', dur: 2.1, d: E * 4.0, vel: 0.51 },
+            { n: 'C4', dur: 1.0, d: E * 2.0, vel: 0.45 },
+            { n: 'F4', dur: 1.6, d: E * 3.0, vel: 0.57 },
+            { n: 'E4', dur: 0.7, d: E * 1.0, vel: 0.50 },
+            { n: 'F4', dur: 0.7, d: E * 1.0, vel: 0.53 },
+            { n: 'A4', dur: 0.8, d: E * 1.0, vel: 0.58 },
+            { n: 'C5', dur: 0.9, d: E * 1.0, vel: 0.62 },
+            { n: 'A5', dur: 2.4, d: E * 4.0, vel: 0.67 },
+            { n: 'G5', dur: 0.8, d: E * 1.0, vel: 0.60 },
+            { n: 'F5', dur: 0.8, d: E * 1.0, vel: 0.57 },
+            { n: 'E5', dur: 0.8, d: E * 1.0, vel: 0.54 },
+            { n: 'F5', dur: 0.9, d: E * 1.0, vel: 0.55 },
+            { n: 'D5', dur: 0.8, d: E * 1.0, vel: 0.53 },
+            { n: 'F5', dur: 0.8, d: E * 1.0, vel: 0.55 },
+            { n: 'E5', dur: 0.8, d: E * 1.0, vel: 0.52 },
+            { n: 'C5', dur: 0.8, d: E * 1.0, vel: 0.49 },
+            { n: 'D5', dur: 1.2, d: E * 2.0, vel: 0.48 },
+            { n: 'B4', dur: 1.2, d: E * 2.0, vel: 0.45 },
+            { n: 'C5', dur: 2.0, d: E * 4.0, vel: 0.48 },
+            { n: 'A4', dur: 1.5, d: E * 2.5, vel: 0.43 },
+            { n: 'F4', dur: 3.4, d: E * 5.7, vel: 0.40 }
+        ];
+
+        function hasCustomAudio() {
+            return Boolean(customAudioLayer && customAudioLayer.getAttribute('src'));
+        }
+
+        function initCozyMusicBox() {
+            if (audioChainReady || typeof Tone === 'undefined') return;
+            try {
+                masterGain = new Tone.Gain(1).toDestination();
+                const cozyReverb = new Tone.Reverb({ decay: 3.1, wet: 0.28 }).connect(masterGain);
+                const warmEq = new Tone.EQ3({ low: 1.5, mid: 0.5, high: -4.5 }).connect(cozyReverb);
+                const softFilter = new Tone.Filter(1750, 'lowpass').connect(warmEq);
+
+                musicBoxMain = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: {
+                        attack: 0.026,
+                        attackCurve: 'sine',
+                        decay: 1.75,
+                        sustain: 0.0,
+                        release: 2.2
+                    }
+                }).connect(softFilter);
+                musicBoxMain.maxPolyphony = 24;
+                musicBoxMain.volume.value = -5;
+
+                audioChainReady = true;
+            } catch (err) {
+                console.warn('오르골 사운드 엔진 초기화 건너뜀:', err);
+            }
+        }
+
+        function playEnvelopeOpenSound() {
+            if (typeof Tone === 'undefined') return;
+            try {
+                const now = Tone.now() + 0.04;
+                const paperGain = new Tone.Gain(0.055).toDestination();
+                const bandFilter = new Tone.Filter({
+                    type: 'bandpass',
+                    frequency: 950,
+                    Q: 0.9
+                }).connect(paperGain);
+                const highCut = new Tone.Filter(2600, 'lowpass').connect(bandFilter);
+
+                const env = new Tone.AmplitudeEnvelope({
+                    attack: 0.08,
+                    decay: 0.36,
+                    sustain: 0.0,
+                    release: 0.22
+                }).connect(highCut);
+                const noise = new Tone.Noise('pink').connect(env);
+
+                bandFilter.frequency.setValueAtTime(850, now);
+                bandFilter.frequency.exponentialRampToValueAtTime(1650, now + 0.26);
+                bandFilter.frequency.exponentialRampToValueAtTime(780, now + 0.52);
+
+                noise.start(now);
+                env.triggerAttackRelease(0.32, now, 0.85);
+
+                bandFilter.frequency.setValueAtTime(1100, now + 0.72);
+                bandFilter.frequency.exponentialRampToValueAtTime(1500, now + 1.05);
+                env.triggerAttackRelease(0.28, now + 0.72, 0.55);
+
+                noise.stop(now + 1.35);
+
+                setTimeout(() => {
+                    try {
+                        noise.dispose();
+                        env.dispose();
+                        highCut.dispose();
+                        bandFilter.dispose();
+                        paperGain.dispose();
+                    } catch (_) {}
+                }, 1800);
+            } catch (err) {
+                console.warn('봉투 효과음 재생 건너뜀:', err);
+            }
+        }
+
+        function clearAudioTimers() {
+            clearTimeout(pianoTimer);
+            clearTimeout(startDelayTimer);
+            clearTimeout(fadeOutTimer);
+            clearTimeout(stopAt30Timer);
+            pianoTimer = null;
+            startDelayTimer = null;
+            fadeOutTimer = null;
+            stopAt30Timer = null;
+        }
+
+        function schedule30SecFadeOut() {
+            clearTimeout(fadeOutTimer);
+            clearTimeout(stopAt30Timer);
+
+            const fadeDelayMs = FADE_OUT_START * 1000;
+            const fadeDurSec = TOTAL_DURATION - FADE_OUT_START;
+
+            fadeOutTimer = setTimeout(() => {
+                if (!isMusicPlaying) return;
+                if (hasCustomAudio()) {
+                    const startVol = customAudioLayer.volume;
+                    const fadeStart = performance.now();
+                    const stepFade = () => {
+                        if (!isMusicPlaying) return;
+                        const p = Math.min(1, (performance.now() - fadeStart) / (fadeDurSec * 1000));
+                        customAudioLayer.volume = Math.max(0, startVol * (1 - p));
+                        if (p < 1) requestAnimationFrame(stepFade);
+                    };
+                    requestAnimationFrame(stepFade);
+                } else if (masterGain) {
+                    masterGain.gain.cancelScheduledValues(Tone.now());
+                    masterGain.gain.setValueAtTime(masterGain.gain.value, Tone.now());
+                    masterGain.gain.linearRampToValueAtTime(0.0001, Tone.now() + fadeDurSec);
+                }
+            }, fadeDelayMs);
+
+            stopAt30Timer = setTimeout(() => {
+                stopMusicCleanly();
+            }, TOTAL_DURATION * 1000);
+        }
+
+        function playNextPianoStep() {
+            if (!isMusicPlaying || hasCustomAudio()) return;
+            if (!audioChainReady || !musicBoxMain || typeof Tone === 'undefined') {
+                pianoTimer = setTimeout(playNextPianoStep, 120);
+                return;
+            }
+            if (stepPointer >= traumereiMelody.length) {
+                return;
+            }
+
+            const step = traumereiMelody[stepPointer];
+            try {
+                const now = Tone.now() + 0.015;
+                musicBoxMain.triggerAttackRelease(step.n, step.dur, now, step.vel);
+            } catch (err) {
+                console.warn('음표 재생 건너뜀:', err);
+            }
+
+            stepPointer++;
+            pianoTimer = setTimeout(playNextPianoStep, step.d * 1000);
+        }
+
+        function stopMusicCleanly() {
+            isMusicPlaying = false;
+            clearAudioTimers();
+            if (customAudioLayer) {
+                customAudioLayer.pause();
+                customAudioLayer.currentTime = 0;
+                customAudioLayer.volume = 1;
+            }
+            if (masterGain && audioChainReady) {
+                masterGain.gain.cancelScheduledValues(Tone.now());
+                masterGain.gain.setValueAtTime(1, Tone.now());
+            }
+            musicToggleBtn.classList.remove('playing');
+            musicText.textContent = '오르골 OFF';
+        }
+
+        async function startMusicFromBeginning(withEnvelopeSfx = false) {
+            try {
+                clearAudioTimers();
+                stepPointer = 0;
+                isMusicPlaying = true;
+                musicToggleBtn.classList.add('playing');
+
+                await Tone.start();
+                if (Tone.context.state !== 'running') {
+                    await Tone.context.resume();
+                }
+                if (!audioChainReady) {
+                    initCozyMusicBox();
+                }
+
+                if (withEnvelopeSfx) {
+                    playEnvelopeOpenSound();
+                }
+
+                const melodyDelayMs = withEnvelopeSfx ? 3250 : 0;
+
+                if (hasCustomAudio()) {
+                    customAudioLayer.currentTime = 0;
+                    customAudioLayer.volume = 1;
+                    musicText.textContent = '원본 오르골 ON';
+                    startDelayTimer = setTimeout(() => {
+                        if (isMusicPlaying) customAudioLayer.play().catch(() => {});
+                    }, melodyDelayMs);
+                    schedule30SecFadeOut();
+                    return;
+                }
+
+                if (masterGain) {
+                    masterGain.gain.cancelScheduledValues(Tone.now());
+                    masterGain.gain.setValueAtTime(1, Tone.now());
+                }
+
+                musicText.textContent = '오르골 ON';
+                startDelayTimer = setTimeout(() => {
+                    if (isMusicPlaying) playNextPianoStep();
+                }, melodyDelayMs);
+                schedule30SecFadeOut();
+            } catch (err) {
+                console.warn('오디오 시작 실패:', err);
+            }
+        }
+
+        async function toggleMusic() {
+            if (!isMusicPlaying) {
+                await startMusicFromBeginning(false);
+            } else {
+                stopMusicCleanly();
+            }
+        }
+
+        musicToggleBtn.addEventListener('click', toggleMusic);
+
+        const canvas = document.getElementById('carousel-canvas');
+        const ctx = canvas.getContext('2d');
+        const cinemaStage = document.getElementById('cinema-stage');
+        const customVideoLayer = document.getElementById('custom-video-layer');
+        const dockHint = document.getElementById('dock-hint');
+
+        const THEMES = {
+            blue: {
+                bg0: '#FFF9F2', bg1: '#F1E6DF', bg2: '#D8CED8',
+                bokeh2: 'rgba(186, 212, 234, 0.26)',
+                platTop: ['#85A6BF', '#C7DCEB', '#799BB5'],
+                platStroke: 'rgba(72, 102, 128, 0.32)',
+                platSide: ['#6E91AD', '#B3CFE2', '#9AB8CE', '#6486A2'],
+                laceStroke: 'rgba(116, 146, 171, 0.5)',
+                drum: ['#6F92AD', '#B0CCE0', '#99B7CD', '#7B9DB7', '#5C7D98'],
+                globeBg: ['rgba(232, 246, 255, 0.88)', 'rgba(186, 219, 242, 0.78)', 'rgba(130, 174, 209, 0.86)'],
+                globeFloor: ['#A5C7E0', '#DDF0FC', '#9ABFD9'],
+                globeRightRef: ['rgba(228, 245, 255, 0.52)', 'rgba(228, 245, 255, 0)'],
+                col: ['#789AB5', '#C6DCEB', '#9DBBD1', '#6B8DA7'],
+                roofStripe: '#9CBAD0',
+                valence: ['#7698B3', '#B8D2E5', '#6C8EA9'],
+                peakOrb: ['#E0F2FD', '#9AB8CE', '#6586A0'],
+                saddle: ['#DCEBF5', '#A7C5DB', '#7C9FB9'],
+                jewel: ['#B8DCFF', '#427CD6', '#193D85', '#0C1E4A'],
+                jewelFacet: 'rgba(186, 224, 255, 0.45)',
+                envPocket: ['#F7DDE6', '#F2E5F0', '#DCEAF5'],
+                envRight: '#E2ECF5',
+                cardSub: '#8FA4B8'
+            },
+            pink: {
+                bg0: '#FFF8FA', bg1: '#F8E6EC', bg2: '#E4CDD7',
+                bokeh2: 'rgba(244, 190, 208, 0.28)',
+                platTop: ['#D798AA', '#F7D7E1', '#CC889C'],
+                platStroke: 'rgba(154, 84, 106, 0.32)',
+                platSide: ['#C47E93', '#F0C5D2', '#E2A9BA', '#B56E84'],
+                laceStroke: 'rgba(184, 114, 136, 0.5)',
+                drum: ['#C47E93', '#F0C3D0', '#E3A7B9', '#CE8DA1', '#AD677D'],
+                globeBg: ['rgba(255, 240, 246, 0.88)', 'rgba(248, 210, 224, 0.78)', 'rgba(222, 162, 184, 0.84)'],
+                globeFloor: ['#E8B6C6', '#FDE8EF', '#DFA7B9'],
+                globeRightRef: ['rgba(255, 232, 242, 0.55)', 'rgba(255, 232, 242, 0)'],
+                col: ['#CB869B', '#F5CEDB', '#E4AFC0', '#BA7389'],
+                roofStripe: '#E5A8BA',
+                valence: ['#C98197', '#F2C5D3', '#B86E84'],
+                peakOrb: ['#FFEAF1', '#E5A8BA', '#B86E84'],
+                saddle: ['#FBE4EC', '#E8AEC1', '#C9839A'],
+                jewel: ['#FFD8E6', '#E55B8A', '#A82656', '#661030'],
+                jewelFacet: 'rgba(255, 218, 232, 0.5)',
+                envPocket: ['#FCE0EA', '#F9D6E3', '#F3C7D8'],
+                envRight: '#F7D8E4',
+                cardSub: '#B87B8E'
+            }
+        };
+
+        function getActiveTheme() {
+            return THEMES[cardData.theme === 'pink' ? 'pink' : 'blue'];
+        }
+
+        let cw = 0;
+        let ch = 0;
+        let dpr = 1;
+        let swirlEnergy = 0;
+
+        let cinemaState = 'idle';
+        let cinemaStartTime = 0;
+        let cinemaElapsed = 0;
+
+        const clamp01 = (v) => Math.max(0, Math.min(1, v));
+        const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+        const easeInOutCubic = (x) => {
+            const t = clamp01(x);
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        };
+        const easeOutBack = (x) => {
+            const t = clamp01(x);
+            const c1 = 1.45;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        };
+
+        const bokehOrbs = Array.from({ length: 18 }, (_, i) => ({
+            rx: (i * 0.173 + 0.05) % 1,
+            ry: (i * 0.129 + 0.04) % 0.65,
+            radius: 26 + (i % 5) * 24,
+            speed: 0.22 + (i % 4) * 0.1,
+            phase: i * 1.17,
+            color: i % 3 === 0
+                ? 'rgba(255, 240, 206, 0.36)'
+                : i % 3 === 1
+                    ? 'rgba(255, 246, 248, 0.42)'
+                    : 'rgba(186, 212, 234, 0.24)'
+        }));
+
+        const goldSnowflakes = Array.from({ length: 68 }, (_, i) => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: i < 24 ? Math.random() * 6.5 + 5.5 : Math.random() * 2.8 + 1.5,
+            isCrystal: i < 24,
+            vy: Math.random() * 0.00055 + 0.00028,
+            vx: (Math.random() - 0.5) * 0.00022,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.015,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        const globeSnow = Array.from({ length: 130 }, () => {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.sqrt(Math.random()) * 0.93;
+            return {
+                x: Math.cos(angle) * dist,
+                y: Math.sin(angle) * dist,
+                r: Math.random() * 2.0 + 0.7,
+                vy: Math.random() * 0.0022 + 0.001,
+                vx: (Math.random() - 0.5) * 0.0015,
+                phase: Math.random() * Math.PI * 2,
+                isGold: Math.random() < 0.35
+            };
+        });
+
+        function resizeCinemaCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cw = window.innerWidth || document.documentElement.clientWidth || 0;
+            ch = window.innerHeight || document.documentElement.clientHeight || 0;
+            if (cw <= 0 || ch <= 0) return;
+            canvas.width = Math.floor(cw * dpr);
+            canvas.height = Math.floor(ch * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawRoundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(x, y, w, h, radius);
+                return;
+            }
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + w - radius, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+            ctx.lineTo(x + w, y + h - radius);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+            ctx.lineTo(x + radius, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+        window.addEventListener('resize', resizeCinemaCanvas);
+        resizeCinemaCanvas();
+
+        function drawGoldenSnowflake(ctx, x, y, size, rot, alpha, isCrystal) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.globalAlpha = alpha;
+
+            if (!isCrystal) {
+                const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, size * 1.9);
+                g.addColorStop(0, '#FFF8DC');
+                g.addColorStop(0.5, '#F0C76E');
+                g.addColorStop(1, 'rgba(240, 199, 110, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, size * 1.9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            const glow = ctx.createRadialGradient(0, 0, 0.5, 0, 0, size * 1.5);
+            glow.addColorStop(0, 'rgba(255, 240, 185, 0.48)');
+            glow.addColorStop(1, 'rgba(255, 240, 185, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, size * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#F3CE76';
+            ctx.lineWidth = Math.max(1, size * 0.14);
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 6; i++) {
+                ctx.save();
+                ctx.rotate((i * Math.PI) / 3);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -size);
+                ctx.moveTo(0, -size * 0.58);
+                ctx.lineTo(-size * 0.28, -size * 0.78);
+                ctx.moveTo(0, -size * 0.58);
+                ctx.lineTo(size * 0.28, -size * 0.78);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = '#FFF9E2';
+            ctx.beginPath();
+            ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAccumulatingSnow(ctx, w, h, snowProgress, t) {
+            if (snowProgress <= 0.005) return;
+            const maxDepth = Math.min(h * 0.165, 118);
+            const depth = maxDepth * easeOutCubic(snowProgress);
+
+            ctx.save();
+
+            const backBaseY = h - depth * 0.92;
+            const backGrad = ctx.createLinearGradient(0, backBaseY - 26, 0, h);
+            backGrad.addColorStop(0, 'rgba(244, 248, 252, 0.92)');
+            backGrad.addColorStop(1, 'rgba(220, 232, 243, 0.98)');
+            ctx.fillStyle = backGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, backBaseY);
+            for (let x = 0; x <= w; x += 24) {
+                const wave = Math.sin((x / w) * Math.PI * 2.1 + 0.6) * (14 * snowProgress)
+                    + Math.cos((x / w) * Math.PI * 4.0) * (5 * snowProgress);
+                ctx.lineTo(x, backBaseY - wave);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            const frontBaseY = h - depth * 0.68;
+            const frontGrad = ctx.createLinearGradient(0, frontBaseY - 20, 0, h);
+            frontGrad.addColorStop(0, '#FFFFFF');
+            frontGrad.addColorStop(0.65, '#F5F9FD');
+            frontGrad.addColorStop(1, '#E3ECF5');
+            ctx.fillStyle = frontGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, frontBaseY);
+            for (let x = 0; x <= w; x += 24) {
+                const wave = Math.sin((x / w) * Math.PI * 1.8 - 0.9) * (16 * snowProgress)
+                    + Math.sin((x / w) * Math.PI * 3.5 + 1.2) * (6 * snowProgress);
+                ctx.lineTo(x, frontBaseY - wave);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            for (let i = 0; i < 18; i++) {
+                const sx = ((i * 0.137 + 0.04) % 0.94 + 0.03) * w;
+                const sy = frontBaseY + ((i * 19) % Math.max(12, depth * 0.55));
+                const spark = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.2 + i * 1.7));
+                ctx.fillStyle = i % 3 === 0
+                    ? `rgba(243, 206, 118, ${spark * 0.7 * snowProgress})`
+                    : `rgba(255, 255, 255, ${spark * 0.9 * snowProgress})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, i % 3 === 0 ? 2.1 : 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawPastelEnvelopeAndLoveCard(ctx, cx, cy, S, elapsed, t) {
+            const th = getActiveTheme();
+            const flapP = cinemaState === 'idle' ? 0 : easeInOutCubic(elapsed / 1.15);
+            const cardSlideP = cinemaState === 'idle' ? 0 : easeOutCubic((elapsed - 0.75) / 1.65);
+            const envFadeP = cinemaState === 'idle' ? 0 : easeInOutCubic((elapsed - 2.1) / 1.2);
+            const cardUnfoldP = cinemaState === 'idle' ? 0 : easeInOutCubic((elapsed - 3.0) / 1.45);
+
+            const envAlpha = 1 - envFadeP;
+            const safeDenom = Math.max(1, 286 * S);
+            const envScale = Math.min(1.3, (cw * 0.88) / safeDenom);
+            const envW = 286 * S * envScale;
+            const envH = 190 * S * envScale;
+            const floatY = cinemaState === 'idle' ? Math.sin(t * 2.1) * 6 * S : 0;
+            const envY = cy + 28 * S + floatY + envFadeP * 110 * S;
+
+            if (envAlpha > 0.01) {
+                ctx.save();
+                ctx.globalAlpha = envAlpha;
+
+                const sh = ctx.createRadialGradient(cx, envY + envH * 0.55, 16 * S, cx, envY + envH * 0.55, envW * 0.62);
+                sh.addColorStop(0, 'rgba(92, 108, 128, 0.25)');
+                sh.addColorStop(1, 'rgba(92, 108, 128, 0)');
+                ctx.fillStyle = sh;
+                ctx.beginPath();
+                ctx.ellipse(cx, envY + envH * 0.56, envW * 0.56, 22 * S, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#E8DFEE';
+                ctx.beginPath();
+                drawRoundRectPath(ctx, cx - envW * 0.5, envY - envH * 0.5, envW, envH, 16 * S);
+                ctx.fill();
+
+                if (flapP > 0.5) {
+                    const openH = (flapP - 0.5) * 2 * (envH * 0.56);
+                    const backFlapGrad = ctx.createLinearGradient(cx, envY - envH * 0.5 - openH, cx, envY - envH * 0.5);
+                    backFlapGrad.addColorStop(0, '#F9E6EC');
+                    backFlapGrad.addColorStop(1, '#E9D6E4');
+                    ctx.fillStyle = backFlapGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - envW * 0.5 + 4 * S, envY - envH * 0.5 + 4 * S);
+                    ctx.lineTo(cx, envY - envH * 0.5 - openH);
+                    ctx.lineTo(cx + envW * 0.5 - 4 * S, envY - envH * 0.5 + 4 * S);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            if (cardSlideP > 0.01 && cardUnfoldP < 0.99) {
+                ctx.save();
+                const cardW = 248 * S * envScale;
+                const cardH = 166 * S * envScale;
+                const startY = envY + 6 * S;
+                const midY = cy - 16 * S;
+                const cardY = startY + (midY - startY) * cardSlideP + cardUnfoldP * 88 * S;
+                const scaleY = 1 - cardUnfoldP * 0.45;
+                const cardAlpha = 1 - clamp01((cardUnfoldP - 0.55) / 0.45);
+
+                ctx.globalAlpha = cardAlpha;
+                ctx.translate(cx, cardY);
+                ctx.scale(1 + cardUnfoldP * 0.14, scaleY);
+
+                const cGrad = ctx.createLinearGradient(-cardW * 0.5, -cardH * 0.5, cardW * 0.5, cardH * 0.5);
+                cGrad.addColorStop(0, '#FFFDF9');
+                cGrad.addColorStop(0.55, '#FDF4F0');
+                cGrad.addColorStop(1, '#F6E8E8');
+                ctx.fillStyle = cGrad;
+                ctx.shadowColor = 'rgba(72, 88, 108, 0.22)';
+                ctx.shadowBlur = 20 * S;
+                ctx.shadowOffsetY = 8 * S;
+                ctx.beginPath();
+                drawRoundRectPath(ctx, -cardW * 0.5, -cardH * 0.5, cardW, cardH, 14 * S);
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = '#DFBA73';
+                ctx.lineWidth = 1.8 * S;
+                ctx.beginPath();
+                drawRoundRectPath(ctx, -cardW * 0.5 + 10 * S, -cardH * 0.5 + 10 * S, cardW - 20 * S, cardH - 20 * S, 9 * S);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(223, 186, 115, 0.45)';
+                ctx.lineWidth = 1 * S;
+                ctx.beginPath();
+                drawRoundRectPath(ctx, -cardW * 0.5 + 15 * S, -cardH * 0.5 + 15 * S, cardW - 30 * S, cardH - 30 * S, 6 * S);
+                ctx.stroke();
+
+                ctx.fillStyle = '#C99546';
+                ctx.font = `700 ${46 * S * envScale}px "Cormorant Garamond", serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('LOVE', 0, -4 * S * envScale);
+
+                ctx.fillStyle = th.cardSub;
+                ctx.font = `600 ${11 * S * envScale}px "Pretendard", sans-serif`;
+                ctx.fillText('FOR YOUR SWEET DAY', 0, 34 * S * envScale);
+
+                ctx.fillStyle = '#E58FA3';
+                ctx.font = `${15 * S * envScale}px serif`;
+                ctx.fillText('♥', 0, -42 * S * envScale);
+
+                ctx.restore();
+            }
+
+            if (envAlpha > 0.01) {
+                ctx.save();
+                ctx.globalAlpha = envAlpha;
+
+                const pocketGrad = ctx.createLinearGradient(cx - envW * 0.5, envY - envH * 0.5, cx + envW * 0.5, envY + envH * 0.5);
+                pocketGrad.addColorStop(0, th.envPocket[0]);
+                pocketGrad.addColorStop(0.5, th.envPocket[1]);
+                pocketGrad.addColorStop(1, th.envPocket[2]);
+
+                ctx.fillStyle = '#EFE3EC';
+                ctx.beginPath();
+                ctx.moveTo(cx - envW * 0.5, envY - envH * 0.5 + 10 * S);
+                ctx.lineTo(cx, envY + 6 * S);
+                ctx.lineTo(cx - envW * 0.5, envY + envH * 0.5 - 10 * S);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = th.envRight;
+                ctx.beginPath();
+                ctx.moveTo(cx + envW * 0.5, envY - envH * 0.5 + 10 * S);
+                ctx.lineTo(cx, envY + 6 * S);
+                ctx.lineTo(cx + envW * 0.5, envY + envH * 0.5 - 10 * S);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = pocketGrad;
+                ctx.beginPath();
+                ctx.moveTo(cx - envW * 0.5 + 4 * S, envY + envH * 0.5);
+                ctx.lineTo(cx, envY - 4 * S);
+                ctx.lineTo(cx + envW * 0.5 - 4 * S, envY + envH * 0.5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 2 * S;
+                ctx.beginPath();
+                drawRoundRectPath(ctx, cx - envW * 0.5, envY - envH * 0.5, envW, envH, 16 * S);
+                ctx.stroke();
+
+                if (flapP <= 0.5) {
+                    const closedH = (1 - flapP * 2) * (envH * 0.56);
+                    const topFlapGrad = ctx.createLinearGradient(cx, envY - envH * 0.5, cx, envY - envH * 0.5 + closedH);
+                    topFlapGrad.addColorStop(0, '#FCE9EF');
+                    topFlapGrad.addColorStop(1, '#E6D9EA');
+                    ctx.fillStyle = topFlapGrad;
+                    ctx.shadowColor = 'rgba(80, 96, 118, 0.16)';
+                    ctx.shadowBlur = 10 * S;
+                    ctx.shadowOffsetY = 4 * S;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - envW * 0.5 + 3 * S, envY - envH * 0.5 + 3 * S);
+                    ctx.lineTo(cx, envY - envH * 0.5 + closedH);
+                    ctx.lineTo(cx + envW * 0.5 - 3 * S, envY - envH * 0.5 + 3 * S);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.shadowColor = 'transparent';
+
+                    const sealY = envY - envH * 0.5 + closedH - 4 * S;
+                    const sealR = 22 * S * envScale * (1 - flapP * 1.4);
+                    if (sealR > 2) {
+                        const sGrad = ctx.createRadialGradient(cx - 5 * S, sealY - 5 * S, 2, cx, sealY, sealR);
+                        sGrad.addColorStop(0, '#FFF2C2');
+                        sGrad.addColorStop(0.55, '#DEB461');
+                        sGrad.addColorStop(1, '#A4782E');
+                        ctx.fillStyle = sGrad;
+                        ctx.beginPath();
+                        ctx.arc(cx, sealY, sealR, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.strokeStyle = 'rgba(255, 250, 232, 0.65)';
+                        ctx.lineWidth = 1.4 * S;
+                        ctx.beginPath();
+                        ctx.arc(cx, sealY, sealR * 0.78, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#FFFDF5';
+                        ctx.font = `${sealR * 0.9}px serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('♥', cx, sealY + 1 * S);
+                    }
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function drawOpenPopUpCardBase(ctx, cx, baseY, S, openP) {
+            if (openP <= 0.01) return;
+            ctx.save();
+            ctx.globalAlpha = easeOutCubic(openP);
+
+            const spread = 0.58 + 0.42 * easeOutCubic(openP);
+            const halfW = 264 * S * spread;
+            const backHalfW = 196 * S * spread;
+            const topY = baseY - 40 * S;
+            const botY = baseY + 72 * S;
+
+            const cardSh = ctx.createRadialGradient(cx, botY - 8 * S, 24 * S, cx, botY - 8 * S, halfW * 1.1);
+            cardSh.addColorStop(0, 'rgba(65, 76, 94, 0.28)');
+            cardSh.addColorStop(1, 'rgba(65, 76, 94, 0)');
+            ctx.fillStyle = cardSh;
+            ctx.beginPath();
+            ctx.ellipse(cx, botY - 4 * S, halfW * 1.06, 26 * S, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const leftPage = ctx.createLinearGradient(cx - halfW, baseY, cx, baseY);
+            leftPage.addColorStop(0, '#FFFDF9');
+            leftPage.addColorStop(0.85, '#FAF2EC');
+            leftPage.addColorStop(1, '#EAE0D8');
+            ctx.fillStyle = leftPage;
+            ctx.beginPath();
+            ctx.moveTo(cx - backHalfW, topY);
+            ctx.lineTo(cx, topY + 6 * S);
+            ctx.lineTo(cx, botY + 6 * S);
+            ctx.lineTo(cx - halfW, botY);
+            ctx.closePath();
+            ctx.fill();
+
+            const rightPage = ctx.createLinearGradient(cx, baseY, cx + halfW, baseY);
+            rightPage.addColorStop(0, '#EFE6DF');
+            rightPage.addColorStop(0.18, '#FDF6F1');
+            rightPage.addColorStop(1, '#FFFDF9');
+            ctx.fillStyle = rightPage;
+            ctx.beginPath();
+            ctx.moveTo(cx, topY + 6 * S);
+            ctx.lineTo(cx + backHalfW, topY);
+            ctx.lineTo(cx + halfW, botY);
+            ctx.lineTo(cx, botY + 6 * S);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#DFBA73';
+            ctx.lineWidth = 1.7 * S;
+            ctx.beginPath();
+            ctx.moveTo(cx - backHalfW, topY);
+            ctx.lineTo(cx, topY + 6 * S);
+            ctx.lineTo(cx + backHalfW, topY);
+            ctx.lineTo(cx + halfW, botY);
+            ctx.lineTo(cx, botY + 6 * S);
+            ctx.lineTo(cx - halfW, botY);
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(148, 128, 108, 0.32)';
+            ctx.lineWidth = 1.4 * S;
+            ctx.beginPath();
+            ctx.moveTo(cx, topY + 6 * S);
+            ctx.lineTo(cx, botY + 6 * S);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(196, 152, 82, 0.55)';
+            ctx.font = `700 ${15 * S}px "Cormorant Garamond", serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('L O V E', cx - halfW * 0.66, botY - 12 * S);
+            ctx.fillText('♥', cx + halfW * 0.68, botY - 12 * S);
+
+            ctx.restore();
+        }
+
+        function drawArtisanHorse(ctx, x, y, scale, cosA, depthAlpha, poleTopY, poleBottomY) {
+            ctx.save();
+            ctx.globalAlpha = depthAlpha;
+
+            const poleW = 4.6 * scale;
+            const poleGrad = ctx.createLinearGradient(x - poleW * 0.5, 0, x + poleW * 0.5, 0);
+            poleGrad.addColorStop(0, '#8A652A');
+            poleGrad.addColorStop(0.32, '#FAE7B2');
+            poleGrad.addColorStop(0.65, '#CFA04E');
+            poleGrad.addColorStop(1, '#755320');
+            ctx.fillStyle = poleGrad;
+            ctx.fillRect(x - poleW * 0.5, poleTopY, poleW, poleBottomY - poleTopY);
+
+            ctx.strokeStyle = 'rgba(116, 82, 28, 0.55)';
+            ctx.lineWidth = 1.1 * scale;
+            const stepY = 7.5 * scale;
+            for (let py = poleTopY + 5 * scale; py < poleBottomY - 4 * scale; py += stepY) {
+                ctx.beginPath();
+                ctx.moveTo(x - poleW * 0.5, py);
+                ctx.lineTo(x + poleW * 0.5, py + 4 * scale);
+                ctx.stroke();
+            }
+
+            const orbR = 5.4 * scale;
+            const orbGrad = ctx.createRadialGradient(x - orbR * 0.35, poleTopY - orbR * 0.35, 0.6, x, poleTopY, orbR);
+            orbGrad.addColorStop(0, '#FFFBEB');
+            orbGrad.addColorStop(0.45, '#E4BC6E');
+            orbGrad.addColorStop(1, '#815B23');
+            ctx.fillStyle = orbGrad;
+            ctx.beginPath();
+            ctx.arc(x, poleTopY, orbR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const facingSign = cosA >= 0 ? 1 : -1;
+            const foreshorten = 0.42 + 0.58 * Math.min(1, Math.abs(cosA) * 1.25);
+
+            ctx.translate(x, y);
+            ctx.scale(scale * facingSign * foreshorten, scale);
+
+            const bodyGrad = ctx.createLinearGradient(-24, -28, 28, 22);
+            bodyGrad.addColorStop(0, '#FFFFFF');
+            bodyGrad.addColorStop(0.45, '#FBF7F1');
+            bodyGrad.addColorStop(0.82, '#E9DFD3');
+            bodyGrad.addColorStop(1, '#D3C5B5');
+
+            const maneGrad = ctx.createLinearGradient(-34, -26, 26, 20);
+            maneGrad.addColorStop(0, '#F0BE9E');
+            maneGrad.addColorStop(0.45, '#D28E68');
+            maneGrad.addColorStop(1, '#9F6142');
+
+            ctx.strokeStyle = '#D7C9B9';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(-16, 4);
+            ctx.quadraticCurveTo(-24, 15, -29, 25);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(14, 3);
+            ctx.quadraticCurveTo(21, 11, 16, 20);
+            ctx.stroke();
+
+            ctx.fillStyle = maneGrad;
+            ctx.beginPath();
+            ctx.moveTo(-22, -4);
+            ctx.bezierCurveTo(-36, -8, -44, 5, -36, 18);
+            ctx.bezierCurveTo(-33, 12, -28, 12, -27, 17);
+            ctx.bezierCurveTo(-23, 11, -24, 5, -20, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 232, 212, 0.55)';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(-25, -2);
+            ctx.quadraticCurveTo(-35, 3, -33, 13);
+            ctx.stroke();
+
+            ctx.fillStyle = bodyGrad;
+            ctx.strokeStyle = 'rgba(138, 118, 98, 0.36)';
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(-22, -3);
+            ctx.bezierCurveTo(-21, -13, -5, -13, 8, -11);
+            ctx.bezierCurveTo(18, -11, 25, -4, 24, 4);
+            ctx.bezierCurveTo(22, 12, 6, 12, -8, 10);
+            ctx.bezierCurveTo(-20, 10, -26, 4, -22, -3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(11, -8);
+            ctx.bezierCurveTo(14, -22, 22, -32, 31, -30);
+            ctx.bezierCurveTo(37, -28, 41, -20, 39, -15);
+            ctx.bezierCurveTo(36, -12, 31, -14, 26, -17);
+            ctx.bezierCurveTo(24, -9, 23, -1, 19, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(23, -30);
+            ctx.lineTo(26, -38);
+            ctx.lineTo(29, -30);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = maneGrad;
+            ctx.beginPath();
+            ctx.moveTo(28, -32);
+            ctx.bezierCurveTo(18, -32, 10, -23, 8, -11);
+            ctx.bezierCurveTo(12, -11, 14, -15, 16, -14);
+            ctx.bezierCurveTo(18, -19, 20, -23, 24, -25);
+            ctx.bezierCurveTo(27, -27, 30, -28, 32, -26);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 234, 214, 0.6)';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(24, -29);
+            ctx.quadraticCurveTo(15, -24, 12, -15);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FAF5EE';
+            ctx.lineWidth = 5.0;
+            ctx.beginPath();
+            ctx.moveTo(17, 4);
+            ctx.lineTo(26, 9);
+            ctx.lineTo(29, 18);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-14, 6);
+            ctx.quadraticCurveTo(-18, 17, -20, 27);
+            ctx.stroke();
+
+            ctx.fillStyle = '#C9955B';
+            ctx.beginPath();
+            ctx.arc(29, 18, 2.7, 0, Math.PI * 2);
+            ctx.arc(-20, 27, 2.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            const th = getActiveTheme();
+            const saddleGrad = ctx.createLinearGradient(-12, -13, 12, 8);
+            saddleGrad.addColorStop(0, th.saddle[0]);
+            saddleGrad.addColorStop(0.5, th.saddle[1]);
+            saddleGrad.addColorStop(1, th.saddle[2]);
+            ctx.fillStyle = saddleGrad;
+            ctx.strokeStyle = '#E0BA72';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-13, -11);
+            ctx.quadraticCurveTo(0, -15, 12, -10);
+            ctx.lineTo(10, 4);
+            ctx.quadraticCurveTo(5, 8, 0, 4);
+            ctx.quadraticCurveTo(-6, 8, -12, 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFDF9';
+            for (let d = -8; d <= 8; d += 4) {
+                ctx.beginPath();
+                ctx.arc(d, 2, 0.9, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = '#D97392';
+            ctx.beginPath();
+            ctx.arc(-8, -8, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#A882C4';
+            ctx.beginPath();
+            ctx.arc(7, -7, 2.0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#332820';
+            ctx.beginPath();
+            ctx.arc(31.5, -24.5, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(31.9, -24.9, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#DFB86E';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(36, -18);
+            ctx.quadraticCurveTo(23, -13, 11, -9);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawSapphireJewel(ctx, x, y, r, shimmer) {
+            const th = getActiveTheme();
+            ctx.save();
+            const goldGrad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r * 1.48);
+            goldGrad.addColorStop(0, '#FFF7D4');
+            goldGrad.addColorStop(0.55, '#DBB467');
+            goldGrad.addColorStop(1, '#856024');
+            ctx.fillStyle = goldGrad;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            const gemGrad = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, 0.5, x, y, r);
+            gemGrad.addColorStop(0, th.jewel[0]);
+            gemGrad.addColorStop(0.35, th.jewel[1]);
+            gemGrad.addColorStop(0.78, th.jewel[2]);
+            gemGrad.addColorStop(1, th.jewel[3]);
+            ctx.fillStyle = gemGrad;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = th.jewelFacet;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3;
+                const fx = x + Math.cos(a) * r * 0.55;
+                const fy = y + Math.sin(a) * r * 0.55;
+                if (i === 0) ctx.moveTo(fx, fy);
+                else ctx.lineTo(fx, fy);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.7 + shimmer * 0.3})`;
+            ctx.beginPath();
+            ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawRoseCluster(ctx, x, y, s) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+
+            ctx.fillStyle = '#6B946B';
+            ctx.beginPath();
+            ctx.ellipse(-12, 2, 7.5, 3.2, -0.38, 0, Math.PI * 2);
+            ctx.ellipse(12, 2, 7.5, 3.2, 0.38, 0, Math.PI * 2);
+            ctx.ellipse(-6, 7, 6, 2.6, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(6, 7, 6, 2.6, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const drawRose = (rx, ry, rr, c1, c2) => {
+                const g = ctx.createRadialGradient(rx - rr * 0.3, ry - rr * 0.3, 0.4, rx, ry, rr);
+                g.addColorStop(0, c1);
+                g.addColorStop(1, c2);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.lineWidth = 0.85;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rr * 0.62, 0.1, Math.PI * 1.45);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(rx, ry, rr * 0.32, 1.5, Math.PI * 2.8);
+                ctx.stroke();
+            };
+
+            drawRose(-6.8, 1.2, 5.5, '#E4C6F0', '#966BB5');
+            drawRose(7.0, 1.4, 5.3, '#F9C0D0', '#CA6282');
+            drawRose(0, -2.2, 6.6, '#FFD6E2', '#D46484');
+            ctx.restore();
+        }
+
+        function drawPleatedSwag(ctx, x0, x1, topY, sag, S) {
+            const xm = (x0 + x1) * 0.5;
+            const swagGrad = ctx.createLinearGradient(xm, topY, xm, topY + sag);
+            swagGrad.addColorStop(0, '#FFFDF9');
+            swagGrad.addColorStop(0.55, '#F3EBDC');
+            swagGrad.addColorStop(0.88, '#DFD2BC');
+            swagGrad.addColorStop(1, '#CBBBA0');
+            ctx.fillStyle = swagGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(x0, topY);
+            ctx.quadraticCurveTo(xm, topY + sag, x1, topY);
+            ctx.quadraticCurveTo(xm, topY + sag * 0.22, x0, topY);
+            ctx.closePath();
+            ctx.fill();
+
+            [0.38, 0.56, 0.74, 0.90].forEach((ratio, idx) => {
+                ctx.strokeStyle = idx === 3 ? '#D9B670' : 'rgba(164, 142, 112, 0.42)';
+                ctx.lineWidth = (idx === 3 ? 1.5 : 1.0) * S;
+                ctx.beginPath();
+                ctx.moveTo(x0 + (3 - idx) * 2 * S, topY + 2 * S);
+                ctx.quadraticCurveTo(xm, topY + sag * ratio, x1 - (3 - idx) * 2 * S, topY + 2 * S);
+                ctx.stroke();
+            });
+        }
+
+        function drawBaroqueScroll(ctx, cx, y, span, S) {
+            ctx.save();
+            ctx.strokeStyle = '#DFBA73';
+            ctx.lineWidth = 1.6 * S;
+            ctx.lineCap = 'round';
+            [-1, 1].forEach((dir) => {
+                ctx.beginPath();
+                ctx.moveTo(cx + dir * 12 * S, y);
+                ctx.bezierCurveTo(
+                    cx + dir * (span * 0.45), y - 12 * S,
+                    cx + dir * (span * 0.85), y + 10 * S,
+                    cx + dir * span, y - 4 * S
+                );
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx + dir * (span * 0.88), y - 3 * S, 4 * S, 0, Math.PI * 1.5);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function renderCinemaFrame(nowMs) {
+            requestAnimationFrame(renderCinemaFrame);
+
+            if (cw <= 0 || ch <= 0) {
+                resizeCinemaCanvas();
+                if (cw <= 0 || ch <= 0) return;
+            }
+
+            const t = nowMs * 0.001;
+            swirlEnergy *= 0.965;
+
+            if (cinemaState === 'playing') {
+                cinemaElapsed = (nowMs - cinemaStartTime) * 0.001;
+                if (cinemaElapsed >= TOTAL_DURATION) {
+                    cinemaElapsed = TOTAL_DURATION;
+                    cinemaState = 'finished';
+                    dockHint.textContent = '✨ 오르골 연주가 마무리되었습니다 · 여기를 눌러 다시 보기 🔄';
+                }
+            }
+
+            const th = getActiveTheme();
+            ctx.clearRect(0, 0, cw, ch);
+
+            const bgGrad = ctx.createRadialGradient(cw * 0.5, ch * 0.34, 24, cw * 0.5, ch * 0.52, Math.max(cw, ch) * 0.85);
+            bgGrad.addColorStop(0, th.bg0);
+            bgGrad.addColorStop(0.50, th.bg1);
+            bgGrad.addColorStop(1, th.bg2);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, cw, ch);
+
+            bokehOrbs.forEach((b, i) => {
+                const bx = b.rx * cw + Math.sin(t * b.speed + b.phase) * 14;
+                const by = b.ry * ch + Math.cos(t * b.speed * 0.8 + b.phase) * 10;
+                const g = ctx.createRadialGradient(bx, by, 2, bx, by, b.radius);
+                g.addColorStop(0, i % 3 === 2 ? th.bokeh2 : b.color);
+                g.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(bx, by, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            goldSnowflakes.forEach((sf, idx) => {
+                if (idx % 2 === 1) return;
+                sf.y += sf.vy;
+                sf.x += sf.vx + Math.sin(t * 0.9 + sf.phase) * 0.00025;
+                sf.rot += sf.rotSpeed;
+                if (sf.y > 1.04) {
+                    sf.y = -0.05;
+                    sf.x = Math.random();
+                }
+                const alpha = 0.45 + 0.45 * Math.sin(t * 2.2 + sf.phase);
+                drawGoldenSnowflake(ctx, sf.x * cw, sf.y * ch, sf.size, sf.rot, alpha, sf.isCrystal);
+            });
+
+            const unit = Math.min(cw * 0.96, ch * 0.68, 475);
+            const cx = cw * 0.5;
+            const cy = ch * 0.525;
+            const S = unit / 420;
+
+            if (cinemaState === 'idle' || cinemaElapsed < 4.5) {
+                drawPastelEnvelopeAndLoveCard(ctx, cx, cy, S, cinemaElapsed, t);
+            }
+
+            const popRaw = cinemaState === 'idle' ? 0 : clamp01((cinemaElapsed - 3.1) / 1.55);
+            if (popRaw > 0.005) {
+                const popScale = easeOutBack(popRaw);
+                const cardBaseY = cy + 140 * S;
+
+                drawOpenPopUpCardBase(ctx, cx, cardBaseY, S, popRaw);
+
+                ctx.save();
+                ctx.translate(cx, cardBaseY);
+                ctx.scale(popScale, popScale);
+                ctx.translate(-cx, -cardBaseY);
+                ctx.globalAlpha = easeOutCubic(popRaw);
+
+                const activeSpin = Math.max(0, cinemaElapsed - 3.1);
+                const ramp = activeSpin < 1.2
+                    ? (activeSpin * activeSpin) / 2.4
+                    : activeSpin - 0.6;
+                const spinTime = cinemaElapsed <= 27
+                    ? ramp
+                    : ramp - Math.pow(cinemaElapsed - 27, 2) / 6;
+
+                const shadowGrad = ctx.createRadialGradient(cx, cardBaseY + 16 * S, 16 * S, cx, cardBaseY + 16 * S, 170 * S);
+                shadowGrad.addColorStop(0, 'rgba(62, 54, 48, 0.34)');
+                shadowGrad.addColorStop(0.65, 'rgba(62, 54, 48, 0.12)');
+                shadowGrad.addColorStop(1, 'rgba(62, 54, 48, 0)');
+                ctx.fillStyle = shadowGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, cardBaseY + 16 * S, 170 * S, 28 * S, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const platY = cy + 136 * S;
+                const platRX = 166 * S;
+                const platRY = 28 * S;
+
+                const platTopGrad = ctx.createLinearGradient(cx - platRX, platY, cx + platRX, platY);
+                platTopGrad.addColorStop(0, th.platTop[0]);
+                platTopGrad.addColorStop(0.5, th.platTop[1]);
+                platTopGrad.addColorStop(1, th.platTop[2]);
+                ctx.fillStyle = platTopGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, platY, platRX, platRY, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = th.platStroke;
+                ctx.lineWidth = 2.0 * S;
+                ctx.beginPath();
+                ctx.ellipse(cx, platY, platRX * 0.87, platRY * 0.87, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const platH = 31 * S;
+                const platSideGrad = ctx.createLinearGradient(cx - platRX, platY, cx + platRX, platY);
+                platSideGrad.addColorStop(0, th.platSide[0]);
+                platSideGrad.addColorStop(0.35, th.platSide[1]);
+                platSideGrad.addColorStop(0.65, th.platSide[2]);
+                platSideGrad.addColorStop(1, th.platSide[3]);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(cx, platY, platRX, platRY, 0, 0, Math.PI, false);
+                ctx.lineTo(cx - platRX, platY + platH);
+                ctx.ellipse(cx, platY + platH, platRX, platRY, 0, Math.PI, 0, true);
+                ctx.closePath();
+                ctx.fillStyle = platSideGrad;
+                ctx.fill();
+                ctx.clip();
+
+                const laceGrad = ctx.createLinearGradient(cx, platY, cx, platY + platH);
+                laceGrad.addColorStop(0, '#FFFDF9');
+                laceGrad.addColorStop(0.7, '#F7F2E9');
+                laceGrad.addColorStop(1, '#E9E0D3');
+
+                const steps = 160;
+                const scallopWaves = 14;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const a = (i / steps) * Math.PI;
+                    const x = cx - Math.cos(a) * platRX;
+                    const y = platY + Math.sin(a) * platRY;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                for (let i = steps; i >= 0; i--) {
+                    const a = (i / steps) * Math.PI;
+                    const x = cx - Math.cos(a) * platRX;
+                    const wave = Math.abs(Math.sin(a * scallopWaves)) * 7.5 * S;
+                    const y = platY + Math.sin(a) * platRY + 13.5 * S + wave;
+                    ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = laceGrad;
+                ctx.fill();
+
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const a = (i / steps) * Math.PI;
+                    const x = cx - Math.cos(a) * platRX;
+                    const wave = Math.abs(Math.sin(a * scallopWaves)) * 7.5 * S;
+                    const y = platY + Math.sin(a) * platRY + 13.5 * S + wave;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = th.laceStroke;
+                ctx.lineWidth = 1.2 * S;
+                ctx.stroke();
+
+                ctx.restore();
+
+                ctx.strokeStyle = '#E1BC74';
+                ctx.lineWidth = 3.4 * S;
+                ctx.beginPath();
+                ctx.ellipse(cx, platY + platH, platRX, platRY, 0, 0.03, Math.PI - 0.03, false);
+                ctx.stroke();
+
+                const outerPhase = spinTime * 0.56;
+                const outerHorses = [];
+                for (let i = 0; i < 4; i++) {
+                    const ang = outerPhase + (i * Math.PI * 2) / 4;
+                    const sinA = Math.sin(ang);
+                    const cosA = Math.cos(ang);
+                    const hx = cx + sinA * 134 * S;
+                    const bob = Math.sin(spinTime * 2.2 + i * 1.57) * 8.5 * S;
+                    const hy = platY - 46 * S + cosA * 17 * S + bob;
+                    const hScale = (0.76 + (cosA + 1) * 0.16) * S;
+                    outerHorses.push({
+                        x: hx,
+                        y: hy,
+                        cosA,
+                        scale: hScale,
+                        poleTopY: platY - 102 * S + cosA * 15 * S,
+                        poleBottomY: platY + 6 * S + cosA * 17 * S
+                    });
+                }
+
+                outerHorses
+                    .filter((h) => h.cosA < 0)
+                    .sort((a, b) => a.cosA - b.cosA)
+                    .forEach((h) => {
+                        drawArtisanHorse(ctx, h.x, h.y, h.scale, h.cosA, 0.85, h.poleTopY, h.poleBottomY);
+                    });
+
+                const drumTopY = cy + 36 * S;
+                const drumBotY = cy + 132 * S;
+                const drumTopRX = 92 * S;
+                const drumBotRX = 108 * S;
+
+                const drumGrad = ctx.createLinearGradient(cx - drumBotRX, drumTopY, cx + drumBotRX, drumTopY);
+                drumGrad.addColorStop(0, th.drum[0]);
+                drumGrad.addColorStop(0.28, th.drum[1]);
+                drumGrad.addColorStop(0.55, th.drum[2]);
+                drumGrad.addColorStop(0.82, th.drum[3]);
+                drumGrad.addColorStop(1, th.drum[4]);
+                ctx.fillStyle = drumGrad;
+
+                ctx.beginPath();
+                ctx.moveTo(cx - drumTopRX, drumTopY);
+                ctx.quadraticCurveTo(cx - drumTopRX * 1.03, (drumTopY + drumBotY) * 0.5, cx - drumBotRX, drumBotY);
+                ctx.ellipse(cx, drumBotY, drumBotRX, 20 * S, 0, Math.PI, 0, true);
+                ctx.quadraticCurveTo(cx + drumTopRX * 1.03, (drumTopY + drumBotY) * 0.5, cx + drumTopRX, drumTopY);
+                ctx.ellipse(cx, drumTopY, drumTopRX, 15 * S, 0, 0, Math.PI, true);
+                ctx.closePath();
+                ctx.fill();
+
+                drawPleatedSwag(ctx, cx - drumTopRX * 0.96, cx - drumTopRX * 0.34, drumTopY + 12 * S, 54 * S, S);
+                drawPleatedSwag(ctx, cx - drumTopRX * 0.36, cx + drumTopRX * 0.36, drumTopY + 15 * S, 60 * S, S);
+                drawPleatedSwag(ctx, cx + drumTopRX * 0.34, cx + drumTopRX * 0.96, drumTopY + 12 * S, 54 * S, S);
+
+                ctx.strokeStyle = '#E0BA72';
+                ctx.lineWidth = 2.5 * S;
+                ctx.beginPath();
+                ctx.ellipse(cx, drumTopY, drumTopRX, 15 * S, 0, 0.05, Math.PI - 0.05, false);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(cx, drumBotY, drumBotRX, 20 * S, 0, 0.05, Math.PI - 0.05, false);
+                ctx.stroke();
+
+                drawBaroqueScroll(ctx, cx, drumTopY + 78 * S, 68 * S, S);
+
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 3.1);
+                drawSapphireJewel(ctx, cx, drumTopY + 72 * S, 9.6 * S, shimmer);
+                drawRoseCluster(ctx, cx - drumTopRX * 0.36, drumTopY + 15 * S, 1.08 * S);
+                drawRoseCluster(ctx, cx + drumTopRX * 0.36, drumTopY + 15 * S, 1.08 * S);
+                drawRoseCluster(ctx, cx - drumTopRX * 0.88, drumTopY + 11 * S, 0.84 * S);
+                drawRoseCluster(ctx, cx + drumTopRX * 0.88, drumTopY + 11 * S, 0.84 * S);
+
+                const globeY = cy - 42 * S;
+                const globeR = 104 * S;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+                ctx.clip();
+
+                const innerBg = ctx.createRadialGradient(cx - 26 * S, globeY - 30 * S, 8 * S, cx, globeY, globeR);
+                innerBg.addColorStop(0, th.globeBg[0]);
+                innerBg.addColorStop(0.55, th.globeBg[1]);
+                innerBg.addColorStop(1, th.globeBg[2]);
+                ctx.fillStyle = innerBg;
+                ctx.fillRect(cx - globeR, globeY - globeR, globeR * 2, globeR * 2);
+
+                const innerFloorGrad = ctx.createLinearGradient(cx - 86 * S, globeY + 76 * S, cx + 86 * S, globeY + 76 * S);
+                innerFloorGrad.addColorStop(0, th.globeFloor[0]);
+                innerFloorGrad.addColorStop(0.5, th.globeFloor[1]);
+                innerFloorGrad.addColorStop(1, th.globeFloor[2]);
+                ctx.fillStyle = innerFloorGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, globeY + 76 * S, 86 * S, 16 * S, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const innerPhase = spinTime * 0.62;
+                const innerHorses = [];
+                for (let i = 0; i < 3; i++) {
+                    const ang = innerPhase + (i * Math.PI * 2) / 3;
+                    const sinA = Math.sin(ang);
+                    const cosA = Math.cos(ang);
+                    const hx = cx + sinA * 60 * S;
+                    const bob = Math.sin(spinTime * 2.4 + i * 2.1) * 7.5 * S;
+                    const hy = globeY + 18 * S + cosA * 10 * S + bob;
+                    const hScale = (0.72 + (cosA + 1) * 0.14) * S;
+                    innerHorses.push({
+                        x: hx,
+                        y: hy,
+                        cosA,
+                        scale: hScale,
+                        poleTopY: globeY - 62 * S,
+                        poleBottomY: globeY + 78 * S
+                    });
+                }
+
+                innerHorses
+                    .filter((h) => h.cosA < 0)
+                    .sort((a, b) => a.cosA - b.cosA)
+                    .forEach((h) => {
+                        drawArtisanHorse(ctx, h.x, h.y, h.scale, h.cosA, 0.78, h.poleTopY, h.poleBottomY);
+                    });
+
+                const colW = 28 * S;
+                const colGrad = ctx.createLinearGradient(cx - colW, 0, cx + colW, 0);
+                colGrad.addColorStop(0, th.col[0]);
+                colGrad.addColorStop(0.35, th.col[1]);
+                colGrad.addColorStop(0.65, th.col[2]);
+                colGrad.addColorStop(1, th.col[3]);
+                ctx.fillStyle = colGrad;
+                ctx.fillRect(cx - colW * 0.5, globeY - 82 * S, colW, 158 * S);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+                ctx.lineWidth = 1.2 * S;
+                for (let f = -2; f <= 2; f++) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + f * 4.5 * S, globeY - 76 * S);
+                    ctx.lineTo(cx + f * 4.5 * S, globeY + 72 * S);
+                    ctx.stroke();
+                }
+
+                innerHorses
+                    .filter((h) => h.cosA >= 0)
+                    .sort((a, b) => a.cosA - b.cosA)
+                    .forEach((h) => {
+                        drawArtisanHorse(ctx, h.x, h.y, h.scale, h.cosA, 0.98, h.poleTopY, h.poleBottomY);
+                    });
+
+                globeSnow.forEach((p) => {
+                    p.y += p.vy + swirlEnergy * 0.004;
+                    p.x += p.vx + Math.sin(t * 1.4 + p.phase) * 0.0012 + swirlEnergy * Math.cos(p.phase + t * 5) * 0.012;
+                    const d = Math.hypot(p.x, p.y);
+                    if (p.y > 0.88 || d > 0.96) {
+                        p.y = -0.82 - Math.random() * 0.12;
+                        p.x = (Math.random() - 0.5) * 1.3;
+                    }
+                    const px = cx + p.x * globeR;
+                    const py = globeY + p.y * globeR;
+                    const twinkle = 0.55 + 0.45 * Math.sin(t * 4.2 + p.phase);
+                    ctx.fillStyle = p.isGold
+                        ? `rgba(246, 218, 150, ${0.88 * twinkle})`
+                        : `rgba(255, 255, 255, ${0.92 * twinkle})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.r * S, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                const leftGlassRef = ctx.createLinearGradient(cx - globeR, globeY - globeR * 0.65, cx - globeR * 0.25, globeY + globeR * 0.35);
+                leftGlassRef.addColorStop(0, 'rgba(255, 255, 255, 0.68)');
+                leftGlassRef.addColorStop(0.48, 'rgba(255, 255, 255, 0.20)');
+                leftGlassRef.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = leftGlassRef;
+                ctx.beginPath();
+                ctx.ellipse(cx - globeR * 0.54, globeY - globeR * 0.22, globeR * 0.23, globeR * 0.56, 0.34, 0, Math.PI * 2);
+                ctx.fill();
+
+                const rightGlassRef = ctx.createRadialGradient(cx + globeR * 0.60, globeY - globeR * 0.16, 2, cx + globeR * 0.60, globeY - globeR * 0.16, globeR * 0.34);
+                rightGlassRef.addColorStop(0, th.globeRightRef[0]);
+                rightGlassRef.addColorStop(1, th.globeRightRef[1]);
+                ctx.fillStyle = rightGlassRef;
+                ctx.beginPath();
+                ctx.arc(cx + globeR * 0.60, globeY - globeR * 0.16, globeR * 0.34, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.lineWidth = 2.1 * S;
+                ctx.beginPath();
+                ctx.arc(cx, globeY, globeR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const roofBaseY = globeY - 76 * S;
+                const roofW = 98 * S;
+                const roofPeakY = roofBaseY - 62 * S;
+
+                const stripes = 7;
+                for (let s = 0; s < stripes; s++) {
+                    const u0 = s / stripes;
+                    const u1 = (s + 1) / stripes;
+                    const x0 = cx - roofW + u0 * roofW * 2;
+                    const x1 = cx - roofW + u1 * roofW * 2;
+                    const xm = (x0 + x1) * 0.5;
+                    ctx.fillStyle = s % 2 === 0 ? th.roofStripe : '#FAF6EF';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, roofPeakY);
+                    ctx.quadraticCurveTo(cx + (x0 - cx) * 0.55, roofPeakY + 24 * S, x0, roofBaseY);
+                    ctx.quadraticCurveTo(xm, roofBaseY + 12 * S, x1, roofBaseY);
+                    ctx.quadraticCurveTo(cx + (x1 - cx) * 0.55, roofPeakY + 24 * S, cx, roofPeakY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                const valenceGrad = ctx.createLinearGradient(cx - roofW, roofBaseY, cx + roofW, roofBaseY);
+                valenceGrad.addColorStop(0, th.valence[0]);
+                valenceGrad.addColorStop(0.5, th.valence[1]);
+                valenceGrad.addColorStop(1, th.valence[2]);
+                ctx.fillStyle = valenceGrad;
+                ctx.beginPath();
+                ctx.moveTo(cx - roofW, roofBaseY - 2 * S);
+                ctx.quadraticCurveTo(cx, roofBaseY + 16 * S, cx + roofW, roofBaseY - 2 * S);
+                ctx.lineTo(cx + roofW * 0.94, roofBaseY + 23 * S);
+                ctx.quadraticCurveTo(cx, roofBaseY + 39 * S, cx - roofW * 0.94, roofBaseY + 23 * S);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#E1BC74';
+                ctx.lineWidth = 2.4 * S;
+                ctx.beginPath();
+                ctx.moveTo(cx - roofW * 0.94, roofBaseY + 23 * S);
+                ctx.quadraticCurveTo(cx, roofBaseY + 39 * S, cx + roofW * 0.94, roofBaseY + 23 * S);
+                ctx.stroke();
+
+                drawBaroqueScroll(ctx, cx, roofBaseY + 18 * S, 54 * S, S * 0.85);
+
+                drawSapphireJewel(ctx, cx, roofBaseY + 18 * S, 7.2 * S, shimmer);
+                drawSapphireJewel(ctx, cx - roofW * 0.56, roofBaseY + 13 * S, 5.8 * S, shimmer);
+                drawSapphireJewel(ctx, cx + roofW * 0.56, roofBaseY + 13 * S, 5.8 * S, shimmer);
+
+                const peakOrbGrad = ctx.createRadialGradient(cx - 4 * S, roofPeakY - 14 * S, 2, cx, roofPeakY - 10 * S, 14 * S);
+                peakOrbGrad.addColorStop(0, th.peakOrb[0]);
+                peakOrbGrad.addColorStop(0.55, th.peakOrb[1]);
+                peakOrbGrad.addColorStop(1, th.peakOrb[2]);
+                ctx.fillStyle = peakOrbGrad;
+                ctx.beginPath();
+                ctx.arc(cx, roofPeakY - 10 * S, 12.5 * S, 0, Math.PI * 2);
+                ctx.fill();
+
+                outerHorses
+                    .filter((h) => h.cosA >= 0)
+                    .sort((a, b) => a.cosA - b.cosA)
+                    .forEach((h) => {
+                        drawArtisanHorse(ctx, h.x, h.y, h.scale, h.cosA, 1.0, h.poleTopY, h.poleBottomY);
+                    });
+
+                drawRoseCluster(ctx, cx - 56 * S, platY + 12 * S, 0.78 * S);
+                drawRoseCluster(ctx, cx + 56 * S, platY + 12 * S, 0.78 * S);
+
+                ctx.restore();
+            }
+
+            const snowAccumProgress = cinemaState === 'idle'
+                ? 0
+                : clamp01((cinemaElapsed - 4.5) / 23.0);
+            drawAccumulatingSnow(ctx, cw, ch, snowAccumProgress, t);
+
+            goldSnowflakes.forEach((sf, idx) => {
+                if (idx % 2 === 0) return;
+                sf.y += sf.vy * 1.15;
+                sf.x += sf.vx + Math.cos(t * 0.8 + sf.phase) * 0.00028;
+                sf.rot += sf.rotSpeed;
+                if (sf.y > 1.04) {
+                    sf.y = -0.05;
+                    sf.x = Math.random();
+                }
+                const alpha = 0.52 + 0.45 * Math.sin(t * 2.5 + sf.phase);
+                drawGoldenSnowflake(ctx, sf.x * cw, sf.y * ch, sf.size, sf.rot, alpha, sf.isCrystal);
+            });
+        }
+
+        function startCinemaSequence() {
+            cinemaState = 'playing';
+            cinemaStartTime = performance.now();
+            cinemaElapsed = 0;
+            swirlEnergy = 1.0;
+            dockHint.textContent = '✨ LOVE 입체 회전목마와 금빛 눈송이 · 트로이메라이 오르골 연주 중';
+            startMusicFromBeginning(true);
+        }
+
+        cinemaStage.addEventListener('click', () => {
+            if (cinemaState === 'idle' || cinemaState === 'finished') {
+                startCinemaSequence();
+            } else {
+                swirlEnergy = 1.0;
+                if (!isMusicPlaying) {
+                    startMusicFromBeginning(false);
+                }
+            }
+        });
+
+        dockHint.addEventListener('click', () => {
+            if (cinemaState === 'idle' || cinemaState === 'finished') {
+                startCinemaSequence();
+            }
+        });
+
+        window.addEventListener('load', () => {
+            resizeCinemaCanvas();
+            requestAnimationFrame(renderCinemaFrame);
+            initCozyMusicBox();
+        });
+
+        const sheetLetter = document.getElementById('sheet-letter');
+        const sheetCoupon = document.getElementById('sheet-coupon');
+        let letterTypeTimer = null;
+        let isTypingLetter = false;
+
+        function stopLetterTypewriter(showFull = false) {
+            if (letterTypeTimer) {
+                clearTimeout(letterTypeTimer);
+                letterTypeTimer = null;
+            }
+            isTypingLetter = false;
+            if (showFull) {
+                displayBody.textContent = cardData.body;
+            }
+        }
+
+        function startLetterTypewriter() {
+            stopLetterTypewriter(false);
+            const fullText = cardData.body || '';
+            const chars = Array.from(fullText);
+            let idx = 0;
+            isTypingLetter = true;
+
+            displayBody.textContent = '';
+            const textNode = document.createTextNode('');
+            const cursorEl = document.createElement('span');
+            cursorEl.className = 'typing-cursor';
+            displayBody.appendChild(textNode);
+            displayBody.appendChild(cursorEl);
+
+            function typeNextChar() {
+                if (!isTypingLetter) return;
+                if (idx >= chars.length) {
+                    cursorEl.remove();
+                    isTypingLetter = false;
+                    return;
+                }
+                const ch = chars[idx++];
+                textNode.nodeValue += ch;
+                displayBody.scrollTop = displayBody.scrollHeight;
+
+                let delay = 52;
+                if (ch === '\n') delay = 260;
+                else if (ch === '.' || ch === '!' || ch === '?') delay = 220;
+                else if (ch === ',') delay = 140;
+                else if (ch === ' ') delay = 34;
+
+                letterTypeTimer = setTimeout(typeNextChar, delay);
+            }
+
+            letterTypeTimer = setTimeout(typeNextChar, 220);
+        }
+
+        function openSheet(sheetEl) {
+            stopLetterTypewriter(false);
+            sheetLetter.classList.remove('active');
+            sheetCoupon.classList.remove('active');
+            sheetEl.classList.add('active');
+            swirlEnergy = 0.8;
+            if (sheetEl === sheetLetter) {
+                startLetterTypewriter();
+            }
+            if (cinemaState === 'idle') {
+                startCinemaSequence();
+            }
+        }
+
+        function closeAllSheets() {
+            stopLetterTypewriter(true);
+            sheetLetter.classList.remove('active');
+            sheetCoupon.classList.remove('active');
+        }
+
+        document.getElementById('display-body').addEventListener('click', () => {
+            if (isTypingLetter) {
+                stopLetterTypewriter(true);
+            }
+        });
+
+        document.getElementById('btn-open-letter').addEventListener('click', () => openSheet(sheetLetter));
+        document.getElementById('btn-open-coupon').addEventListener('click', () => openSheet(sheetCoupon));
+        document.getElementById('close-letter-btn').addEventListener('click', closeAllSheets);
+        document.getElementById('close-coupon-btn').addEventListener('click', closeAllSheets);
+        document.getElementById('switch-to-coupon-btn').addEventListener('click', () => openSheet(sheetCoupon));
+
+        sheetLetter.addEventListener('click', (e) => {
+            if (e.target === sheetLetter) closeAllSheets();
+        });
+        sheetCoupon.addEventListener('click', (e) => {
+            if (e.target === sheetCoupon) closeAllSheets();
+        });
+
+        const stampBtn = document.getElementById('stamp-btn');
+        const couponStamp = document.getElementById('coupon-stamp');
+
+        stampBtn.addEventListener('click', () => {
+            couponStamp.classList.add('stamped');
+            stampBtn.textContent = '✅ 사용 예약 완료! (캡처해서 보내줘)';
+            stampBtn.classList.replace('bg-[#5C83A6]', 'bg-[#3A546C]');
+        });
+
+        const defaultCardData = {
+            recipient: 'To. 사랑하는 너에게',
+            sender: 'From. 언제나 네 편이',
+            heading: 'A Dreaming Moment',
+            body: '고단했던 평일 하루 끝자락에서, 따뜻한 꿈결처럼 네 생각이 났어.\n오늘 하루도 정말 고생 많았어!\n특별한 날이 아니어도 빙글빙글 도는 회전목마처럼 내 마음은 늘 너를 향해 반짝이고 있어.\n맛있는 저녁 먹고 푹 쉬자, 오늘도 많이 사랑해 🌙🎠',
+            couponTitle: '퇴근 후 힐링 데이트 & 맛있는 저녁 쿠폰',
+            couponDesc: '네가 먹고 싶은 메뉴 풀코스 대접 + 꼭 안아주기 무제한 이용권',
+            couponExpiry: '유효기간: 평생 무제한 사용 가능 ✨',
+            theme: 'blue',
+            videoUrl: '',
+            audioUrl: ''
+        };
+
+        const DEFAULT_LOCKED_MODE = false;
+        let isLockedMode = DEFAULT_LOCKED_MODE;
+        let cardData = { ...defaultCardData };
+
+        const topLeftPills = document.querySelector('.top-left-pills');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleText = document.getElementById('theme-toggle-text');
+        const selectThemeBlueBtn = document.getElementById('select-theme-blue');
+        const selectThemePinkBtn = document.getElementById('select-theme-pink');
+
+        const heroHeading = document.getElementById('hero-heading');
+        const heroRecipient = document.getElementById('hero-recipient');
+        const displayRecipient = document.getElementById('display-recipient');
+        const displayBody = document.getElementById('display-body');
+        const displaySender = document.getElementById('display-sender');
+        const displayCouponTitle = document.getElementById('display-coupon-title');
+        const displayCouponDesc = document.getElementById('display-coupon-desc');
+        const displayCouponExpiry = document.getElementById('display-coupon-expiry');
+
+        const editorModal = document.getElementById('editor-modal');
+        const openEditorBtn = document.getElementById('open-editor-btn');
+        const closeEditorBtn = document.getElementById('close-editor-btn');
+        const applyTextBtn = document.getElementById('apply-text-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const copyLockedLinkBtn = document.getElementById('copy-locked-link-btn');
+        const lockDownloadCheckbox = document.getElementById('lock-download-checkbox');
+        const downloadHtmlBtn = document.getElementById('download-html-btn');
+        const shareToast = document.getElementById('share-toast');
+
+        const inputRecipient = document.getElementById('input-recipient');
+        const inputSender = document.getElementById('input-sender');
+        const inputHeading = document.getElementById('input-heading');
+        const inputBody = document.getElementById('input-body');
+        const inputCouponTitle = document.getElementById('input-coupon-title');
+        const inputCouponDesc = document.getElementById('input-coupon-desc');
+        const inputCouponExpiry = document.getElementById('input-coupon-expiry');
+        const inputVideoUrl = document.getElementById('input-video-url');
+        const inputVideoFile = document.getElementById('input-video-file');
+        const inputAudioUrl = document.getElementById('input-audio-url');
+        const inputAudioFile = document.getElementById('input-audio-file');
+
+        function showToast(msg) {
+            shareToast.textContent = msg;
+            shareToast.classList.add('show');
+            setTimeout(() => shareToast.classList.remove('show'), 2800);
+        }
+
+        function encodeLockedPayload(data) {
+            const jsonStr = JSON.stringify(data);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            bytes.forEach((b) => { binary += String.fromCharCode(b); });
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeLockedPayload(encoded) {
+            const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+            const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+            const binary = atob(padded);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return JSON.parse(new TextDecoder().decode(bytes));
+        }
+
+        function applyLockedMode(locked) {
+            isLockedMode = Boolean(locked);
+            if (topLeftPills) {
+                topLeftPills.style.display = isLockedMode ? 'none' : 'flex';
+            }
+            if (isLockedMode) {
+                closeEditorModal();
+            }
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('⚠️ 링크 복사에 실패했습니다.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function applyTheme(themeName) {
+            const normalized = themeName === 'pink' ? 'pink' : 'blue';
+            cardData.theme = normalized;
+            document.body.classList.toggle('theme-pink', normalized === 'pink');
+            themeToggleText.textContent = normalized === 'pink' ? '🩵 하늘 테마' : '🌸 분홍 테마';
+
+            if (selectThemeBlueBtn && selectThemePinkBtn) {
+                if (normalized === 'pink') {
+                    selectThemePinkBtn.className = 'py-2 px-3 rounded-xl border-2 border-[#D27B96] bg-[#FCE8EF] text-[#6B3B4E] text-xs font-bold transition';
+                    selectThemeBlueBtn.className = 'py-2 px-3 rounded-xl border border-[#C5D6E3] bg-[#F4F8FB] text-[#5B7287] text-xs font-semibold transition';
+                } else {
+                    selectThemeBlueBtn.className = 'py-2 px-3 rounded-xl border-2 border-[#6E93B2] bg-[#EAF2F8] text-[#2D4052] text-xs font-bold transition';
+                    selectThemePinkBtn.className = 'py-2 px-3 rounded-xl border border-[#E5C5D0] bg-[#FDF5F8] text-[#8A5A6B] text-xs font-semibold transition';
+                }
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            applyTheme(cardData.theme === 'pink' ? 'blue' : 'pink');
+            showToast(cardData.theme === 'pink' ? '🌸 분홍색 테마로 변경되었습니다!' : '🩵 하늘색 테마로 변경되었습니다!');
+        });
+
+        selectThemeBlueBtn.addEventListener('click', () => applyTheme('blue'));
+        selectThemePinkBtn.addEventListener('click', () => applyTheme('pink'));
+
+        function applyVideoSource(src) {
+            if (src && src.trim()) {
+                customVideoLayer.src = src.trim();
+                customVideoLayer.style.display = 'block';
+                customVideoLayer.play().catch(() => {});
+            } else {
+                customVideoLayer.pause();
+                customVideoLayer.removeAttribute('src');
+                customVideoLayer.style.display = 'none';
+            }
+        }
+
+        function applyAudioSource(src) {
+            if (src && src.trim()) {
+                customAudioLayer.src = src.trim();
+                if (isMusicPlaying) {
+                    clearTimeout(pianoTimer);
+                    pianoTimer = null;
+                    musicText.textContent = '원본 트로이메라이 ON';
+                    customAudioLayer.play().catch(() => {});
+                }
+            } else {
+                customAudioLayer.pause();
+                customAudioLayer.removeAttribute('src');
+            }
+        }
+
+        function renderCardText() {
+            heroHeading.textContent = cardData.heading;
+            heroRecipient.textContent = cardData.recipient;
+            displayRecipient.textContent = cardData.recipient;
+            displayBody.textContent = cardData.body;
+            displaySender.textContent = cardData.sender;
+            displayCouponTitle.textContent = cardData.couponTitle;
+            displayCouponDesc.textContent = cardData.couponDesc;
+            displayCouponExpiry.textContent = cardData.couponExpiry;
+            applyTheme(cardData.theme);
+            applyVideoSource(cardData.videoUrl);
+            applyAudioSource(cardData.audioUrl);
+        }
+
+        function syncInputsToState() {
+            cardData.recipient = inputRecipient.value.trim() || defaultCardData.recipient;
+            cardData.sender = inputSender.value.trim() || defaultCardData.sender;
+            cardData.heading = inputHeading.value.trim() || defaultCardData.heading;
+            cardData.body = inputBody.value.trim() || defaultCardData.body;
+            cardData.couponTitle = inputCouponTitle.value.trim() || defaultCardData.couponTitle;
+            cardData.couponDesc = inputCouponDesc.value.trim() || defaultCardData.couponDesc;
+            cardData.couponExpiry = inputCouponExpiry.value.trim() || defaultCardData.couponExpiry;
+            cardData.videoUrl = inputVideoUrl.value.trim();
+            cardData.audioUrl = inputAudioUrl.value.trim();
+            renderCardText();
+        }
+
+        inputVideoFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const localUrl = URL.createObjectURL(file);
+            inputVideoUrl.value = file.name;
+            applyVideoSource(localUrl);
+            showToast('🎬 선택한 영상이 미리보기에 적용되었습니다!');
+        });
+
+        inputAudioFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const localUrl = URL.createObjectURL(file);
+            inputAudioUrl.value = file.name;
+            applyAudioSource(localUrl);
+            if (!isMusicPlaying) {
+                toggleMusic();
+            }
+            showToast('🎵 선택한 원본 음원(M4A/MP3)이 적용되었습니다!');
+        });
+
+        function openEditorModal() {
+            if (isLockedMode) return;
+            inputRecipient.value = cardData.recipient;
+            inputSender.value = cardData.sender;
+            inputHeading.value = cardData.heading;
+            inputBody.value = cardData.body;
+            inputCouponTitle.value = cardData.couponTitle;
+            inputCouponDesc.value = cardData.couponDesc;
+            inputCouponExpiry.value = cardData.couponExpiry;
+            inputVideoUrl.value = cardData.videoUrl || '';
+            inputAudioUrl.value = cardData.audioUrl || '';
+            editorModal.classList.add('open');
+        }
+
+        function closeEditorModal() {
+            editorModal.classList.remove('open');
+        }
+
+        function loadFromUrlParams() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+
+                if (params.has('card')) {
+                    const decoded = decodeLockedPayload(params.get('card'));
+                    if (decoded && typeof decoded === 'object') {
+                        cardData = { ...defaultCardData, ...decoded };
+                    }
+                    renderCardText();
+                    applyLockedMode(true);
+                    return;
+                }
+
+                if (params.has('to')) cardData.recipient = params.get('to');
+                if (params.has('from')) cardData.sender = params.get('from');
+                if (params.has('title')) cardData.heading = params.get('title');
+                if (params.has('body')) cardData.body = params.get('body');
+                if (params.has('ctitle')) cardData.couponTitle = params.get('ctitle');
+                if (params.has('cdesc')) cardData.couponDesc = params.get('cdesc');
+                if (params.has('cexp')) cardData.couponExpiry = params.get('cexp');
+                if (params.has('theme')) cardData.theme = params.get('theme');
+                if (params.has('video')) cardData.videoUrl = params.get('video');
+                if (params.has('audio')) cardData.audioUrl = params.get('audio');
+
+                renderCardText();
+                applyLockedMode(DEFAULT_LOCKED_MODE || params.get('lock') === '1');
+            } catch (err) {
+                console.warn('URL 파라미터 파싱 건너뜀:', err);
+                renderCardText();
+                applyLockedMode(DEFAULT_LOCKED_MODE);
+            }
+        }
+
+        openEditorBtn.addEventListener('click', openEditorModal);
+        closeEditorBtn.addEventListener('click', closeEditorModal);
+        editorModal.addEventListener('click', (e) => {
+            if (e.target === editorModal) closeEditorModal();
+        });
+
+        applyTextBtn.addEventListener('click', () => {
+            syncInputsToState();
+            closeEditorModal();
+            showToast('🎠 수정된 내용이 적용되었습니다!');
+        });
+
+        copyLinkBtn.addEventListener('click', () => {
+            syncInputsToState();
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('to', cardData.recipient);
+            url.searchParams.set('from', cardData.sender);
+            url.searchParams.set('title', cardData.heading);
+            url.searchParams.set('body', cardData.body);
+            url.searchParams.set('ctitle', cardData.couponTitle);
+            url.searchParams.set('cdesc', cardData.couponDesc);
+            url.searchParams.set('cexp', cardData.couponExpiry);
+            url.searchParams.set('theme', cardData.theme || 'blue');
+            if (cardData.videoUrl) url.searchParams.set('video', cardData.videoUrl);
+            if (cardData.audioUrl) url.searchParams.set('audio', cardData.audioUrl);
+
+            copyTextToClipboard(url.toString(), '🔗 편집 가능한 공유 링크가 복사되었습니다!');
+            closeEditorModal();
+        });
+
+        copyLockedLinkBtn.addEventListener('click', () => {
+            syncInputsToState();
+            try {
+                const baseUrl = window.location.href.split('?')[0];
+                const encoded = encodeLockedPayload(cardData);
+                const lockedUrl = `${baseUrl}?card=${encoded}`;
+                const isHosted = /^https?:\/\//i.test(baseUrl);
+                const msg = isHosted
+                    ? '🔒 판매용 수정 불가 링크가 복사되었습니다!'
+                    : '🔒 잠금 링크 복사 완료! (GitHub에 올린 주소에서 생성해 전달하세요)';
+                copyTextToClipboard(lockedUrl, msg);
+                closeEditorModal();
+            } catch (err) {
+                showToast('⚠️ 잠금 링크 생성 중 오류가 발생했습니다.');
+            }
+        });
+
+        downloadHtmlBtn.addEventListener('click', () => {
+            syncInputsToState();
+            const shouldLockFile = Boolean(lockDownloadCheckbox && lockDownloadCheckbox.checked);
+            const clonedDoc = document.documentElement.cloneNode(true);
+
+            clonedDoc.querySelectorAll('head style').forEach((styleEl) => {
+                if (!styleEl.textContent.includes('#cinema-stage')) {
+                    styleEl.remove();
+                }
+            });
+
+            const clonedCanvas = clonedDoc.querySelector('#carousel-canvas');
+            if (clonedCanvas) {
+                clonedCanvas.removeAttribute('width');
+                clonedCanvas.removeAttribute('height');
+            }
+
+            const clonedLetter = clonedDoc.querySelector('#sheet-letter');
+            const clonedCoupon = clonedDoc.querySelector('#sheet-coupon');
+            if (clonedLetter) clonedLetter.classList.remove('active');
+            if (clonedCoupon) clonedCoupon.classList.remove('active');
+
+            const clonedStamp = clonedDoc.querySelector('#coupon-stamp');
+            if (clonedStamp) clonedStamp.classList.remove('stamped');
+            const clonedStampBtn = clonedDoc.querySelector('#stamp-btn');
+            if (clonedStampBtn) {
+                clonedStampBtn.textContent = '📌 쿠폰 찜하기 (도장 찍고 캡처하기)';
+                clonedStampBtn.className = 'mt-4 w-full py-3 px-4 rounded-xl bg-[#5C83A6] hover:bg-[#496D8D] text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95';
+            }
+
+            const clonedMusicBtn = clonedDoc.querySelector('#music-toggle');
+            if (clonedMusicBtn) clonedMusicBtn.classList.remove('playing');
+            const clonedMusicText = clonedDoc.querySelector('#music-text');
+            if (clonedMusicText) clonedMusicText.textContent = '오르골 OFF';
+
+            const clonedModal = clonedDoc.querySelector('#editor-modal');
+            if (clonedModal) clonedModal.classList.remove('open');
+            const clonedTopLeftPills = clonedDoc.querySelector('.top-left-pills');
+            if (clonedTopLeftPills) {
+                clonedTopLeftPills.style.display = shouldLockFile ? 'none' : 'flex';
+            }
+            const clonedToast = clonedDoc.querySelector('#share-toast');
+            if (clonedToast) {
+                clonedToast.classList.remove('show');
+                clonedToast.textContent = '';
+            }
+
+            const setText = (selector, value) => {
+                const el = clonedDoc.querySelector(selector);
+                if (el) el.textContent = value;
+            };
+            setText('#hero-heading', cardData.heading);
+            setText('#hero-recipient', cardData.recipient);
+            setText('#display-recipient', cardData.recipient);
+            setText('#display-body', cardData.body);
+            setText('#display-sender', cardData.sender);
+            setText('#display-coupon-title', cardData.couponTitle);
+            setText('#display-coupon-desc', cardData.couponDesc);
+            setText('#display-coupon-expiry', cardData.couponExpiry);
+
+            const scripts = clonedDoc.querySelectorAll('script');
+            const serializedData = JSON.stringify(cardData, null, 12);
+            scripts.forEach((script) => {
+                if (script.textContent.includes('const defaultCardData =')) {
+                    script.textContent = script.textContent
+                        .replace(
+                            /const defaultCardData = \{[\s\S]*?\};/,
+                            `const defaultCardData = ${serializedData};`
+                        )
+                        .replace(
+                            /const DEFAULT_LOCKED_MODE = (true|false);/,
+                            `const DEFAULT_LOCKED_MODE = ${shouldLockFile};`
+                        );
+                }
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+
+            closeEditorModal();
+            showToast(
+                shouldLockFile
+                    ? '🔒 판매용(수정 불가) index.html이 다운로드되었습니다!'
+                    : '💾 트로이메라이 오르골 카드 index.html이 다운로드되었습니다!'
+            );
+        });
+
+        loadFromUrlParams();
+    </script>
+</body>
+</html>
